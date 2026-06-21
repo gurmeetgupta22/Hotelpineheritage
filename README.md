@@ -1,4 +1,4 @@
-# Hotel Grand Lumiere — Hotel & Restaurant Management System
+# Hotel Pine Heritage — Hotel & Restaurant Management System
 
 A modern, responsive guest hospitality portal and admin management system built with **FastAPI** (Python) and **Vanilla HTML5/CSS3/JavaScript**. This application bridges the physical hotel experience with digital convenience by enabling guest interaction through scan-to-order menu cards and room pages, coupled with a full back-office control panel.
 
