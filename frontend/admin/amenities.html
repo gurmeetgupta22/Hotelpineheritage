@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amenities Management - Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+  <style>
+    .amenity-admin-card { background: var(--dark-3); border-radius: 12px; overflow: hidden; border:1px solid var(--glass-border); display:flex; flex-direction:column; height: 320px; }
+    .amenity-admin-bg { height: 160px; background-size: cover; background-position: center; flex-shrink: 0; }
+    .amenity-admin-content { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .amenity-admin-content h3 { color: var(--gold); font-size:1.2rem; margin-bottom:0.4rem; font-family: 'Playfair Display', serif; }
+    .amenity-admin-content p { color: var(--text-muted); font-size:0.85rem; display:-webkit-box; -webkit-line-clamp:3; line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:0.5rem; }
+    .btn-row { display:flex; gap:0.5rem; margin-top:auto; }
+    /* Edit Modal */
+    #editModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:2000; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
+    #editModal.open { display:flex; }
+    .edit-modal-box { background:var(--dark-2); border:1px solid var(--gold); border-radius:16px; padding:2rem; width:100%; max-width:500px; position:relative; }
+    .edit-modal-box h3 { color:var(--gold); margin-bottom:1.5rem; font-size:1.2rem; }
+    .edit-modal-close { position:absolute; top:1rem; right:1rem; background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; }
+    .edit-modal-close:hover { color:var(--gold); }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Main</div>
+      <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+      <div class="nav-group-label">Inventory</div>
+      <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+      <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+      <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+      <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+      <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link active" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+      <div class="nav-group-label">Site</div>
+      <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+      <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-content">
+    <div class="admin-topbar">
+      <h1>Hotel Amenities</h1>
+    </div>
+
+    <!-- ADD AMENITY -->
+    <div class="table-wrap" style="padding:1.5rem;margin-bottom:2rem;background:var(--dark-2);">
+      <h3 style="margin-bottom:1.5rem;font-size:1.2rem;border-bottom:1px solid var(--glass-border);padding-bottom:1rem;">Add New Amenity</h3>
+      <form id="addForm" onsubmit="addAmenity(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Amenity Name (Heading)</label>
+          <input type="text" id="aTitle" class="form-control" required placeholder="e.g. Infinity Pool" />
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Image</label>
+          <input type="file" id="aImage" class="form-control" accept="image/*" required style="padding:0.4rem;" />
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Description (Short)</label>
+          <textarea id="aDesc" class="form-control" rows="3" required placeholder="Rooftop pool with panoramic city views"></textarea>
+        </div>
+        <button type="submit" class="admin-btn primary" id="addBtn" style="grid-column:1/-1;width:fit-content;padding:0.8rem 2rem;">Add Amenity ➕</button>
+      </form>
+    </div>
+
+    <!-- CURRENT AMENITIES -->
+    <div class="table-wrap" style="background:var(--dark-2);">
+      <div class="table-header" style="padding:1.5rem;border-bottom:1px solid var(--glass-border);">
+        <h2 style="font-size:1.2rem;">Current Amenities</h2>
+      </div>
+      <div id="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem;padding:1.5rem;">
+        <div style="color:var(--text-muted);">Loading...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal">
+  <div class="edit-modal-box">
+    <button class="edit-modal-close" onclick="closeEdit()">✕</button>
+    <h3>✏️ Edit Amenity</h3>
+    <form id="editForm" onsubmit="submitEdit(event)">
+      <input type="hidden" id="editId"/>
+      <div class="form-group">
+        <label>Amenity Name</label>
+        <input type="text" id="editTitle" class="form-control" required />
+      </div>
+      <div class="form-group" style="margin-top:1rem;">
+        <label>Description</label>
+        <textarea id="editDesc" class="form-control" rows="3" required></textarea>
+      </div>
+      <div class="form-group" style="margin-top:1rem;">
+        <label>Replace Image <span style="color:var(--text-muted);font-size:0.8rem;">(optional — leave blank to keep existing)</span></label>
+        <input type="file" id="editImage" class="form-control" accept="image/*" style="padding:0.4rem;" />
+      </div>
+      <button type="submit" class="admin-btn primary" id="editBtn" style="margin-top:1.5rem;width:100%;padding:0.8rem;">Save Changes ✔</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+function authHeaders(){ const t=localStorage.getItem('adminToken'); if(!t){window.location.href='/admin/login.html';} return {'Authorization':`Bearer ${t}`}; }
+function logout(){ localStorage.removeItem('adminToken'); window.location.href='/admin/login.html'; }
+
+async function loadAmenities() {
+  try {
+    const res = await fetch(`${API}/api/amenities/`);
+    const data = await res.json();
+    const grid = document.getElementById('grid');
+    if(!data.length) { grid.innerHTML='<div style="color:var(--text-muted);grid-column:1/-1;">No amenities added yet.</div>'; return; }
+    
+    grid.innerHTML = data.map(a => `
+      <div class="amenity-admin-card">
+        <div class="amenity-admin-bg" style="background-image:url('${API}/${a.image_path.replace(/\\/g, '/')}')"></div>
+        <div class="amenity-admin-content">
+          <h3>${a.title}</h3>
+          <p>${a.description}</p>
+          <div class="btn-row">
+            <button class="admin-btn primary" style="padding:0.4rem 1rem;font-size:0.8rem;" onclick='openEdit(${JSON.stringify(a)})'>✏️ Edit</button>
+            <button class="admin-btn danger" style="padding:0.4rem 1rem;font-size:0.8rem;" onclick="deleteAmenity(${a.id})">🗑️ Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+function openEdit(a) {
+  document.getElementById('editId').value = a.id;
+  document.getElementById('editTitle').value = a.title;
+  document.getElementById('editDesc').value = a.description;
+  document.getElementById('editImage').value = '';
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+async function submitEdit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('editBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  const id = document.getElementById('editId').value;
+  const fd = new FormData();
+  fd.append('title', document.getElementById('editTitle').value);
+  fd.append('description', document.getElementById('editDesc').value);
+  const img = document.getElementById('editImage').files[0];
+  if(img) fd.append('image', img);
+  try {
+    const res = await fetch(`${API}/api/amenities/${id}`, { method: 'PUT', headers: authHeaders(), body: fd });
+    if(res.ok) { closeEdit(); loadAmenities(); }
+    else alert('Failed to update amenity.');
+  } catch(err) { alert('Network error.'); }
+  btn.textContent = 'Save Changes ✔'; btn.disabled = false;
+}
+
+async function addAmenity(e) {
+  e.preventDefault();
+  const btn = document.getElementById('addBtn');
+  btn.textContent = 'Adding...'; btn.disabled = true;
+  const fd = new FormData();
+  fd.append('title', document.getElementById('aTitle').value);
+  fd.append('description', document.getElementById('aDesc').value);
+  fd.append('image', document.getElementById('aImage').files[0]);
+  try {
+    const res = await fetch(`${API}/api/amenities/`, { method: 'POST', headers: authHeaders(), body: fd });
+    if(res.ok) { e.target.reset(); loadAmenities(); }
+    else alert('Failed to add amenity.');
+  } catch(err) { alert('Network error.'); }
+  btn.textContent = 'Add Amenity ➕'; btn.disabled = false;
+}
+
+async function deleteAmenity(id) {
+  if(!confirm('Delete this amenity?')) return;
+  try {
+    const res = await fetch(`${API}/api/amenities/${id}`, { method: 'DELETE', headers: authHeaders() });
+    if(res.ok) loadAmenities();
+    else alert('Failed to delete.');
+  } catch(e) { alert('Network error.'); }
+}
+
+loadAmenities();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Bookings – Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link active" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+<main class="admin-content">
+  <div class="admin-topbar">
+    <h1>Bookings</h1>
+    <div style="display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;">
+      <input type="text" class="admin-search" id="searchInput" placeholder="🔍 Search by name, ref..." oninput="filterTable()"/>
+      <select class="filter-select" id="statusFilter" onchange="filterTable()">
+        <option value="">All Status</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="pending">Pending</option>
+        <option value="rejected">Rejected</option>
+        <option value="checked_out">Checked Out</option>
+      </select>
+      <button class="admin-btn primary" onclick="exportExcel()">⬇️ Export Excel</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead><tr>
+          <th>Booking Ref</th><th>Guest Name</th><th>Mobile</th><th>Room</th>
+          <th>Check-In</th><th>Check-Out</th><th>Guests</th><th>Amount</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="bookingsTable"><tr><td colspan="10" style="text-align:center;padding:3rem;">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+const API = 'http://localhost:8000';
+const token = localStorage.getItem('adminToken');
+if (!token) window.location.href = '/admin/login.html';
+document.getElementById('adminUser').textContent = localStorage.getItem('adminUser') || 'admin';
+function authHeaders() { return { 'Authorization': `Bearer ${token}` }; }
+function logout() { localStorage.removeItem('adminToken'); window.location.href = '/admin/login.html'; }
+
+let allBookings = [];
+async function loadBookings() {
+  try {
+    const res = await fetch(`${API}/api/bookings/`, { headers: authHeaders() });
+    allBookings = await res.json();
+    renderTable(allBookings);
+  } catch { document.getElementById('bookingsTable').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#e74c3c;">Error loading bookings</td></tr>'; }
+}
+
+function renderTable(data) {
+  document.getElementById('bookingsTable').innerHTML = data.length ? data.map(b => `
+    <tr>
+      <td style="color:var(--gold);font-weight:600;font-size:0.8rem;">${b.booking_ref}</td>
+      <td><div style="font-weight:600;">${b.full_name}</div><div style="font-size:0.75rem;color:var(--text-muted);">${b.email||''}</div></td>
+      <td>${b.mobile}</td>
+      <td>${b.room_number ? 'Room '+b.room_number : '—'}<br/><span style="font-size:0.75rem;color:var(--text-muted);">${b.room_type||''}</span></td>
+      <td>${b.check_in ? new Date(b.check_in).toLocaleDateString('en-IN') : '—'}</td>
+      <td>${b.check_out ? new Date(b.check_out).toLocaleDateString('en-IN') : '—'}</td>
+      <td>${b.num_guests}</td>
+      <td style="font-weight:600;">₹${b.total_amount?.toLocaleString()}</td>
+      <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+      <td>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          ${(b.status === 'pending' || b.status === 'confirmed') && new Date(b.check_out) >= new Date(new Date().setHours(0,0,0,0)) ? `<button class="admin-btn" onclick="updateStatus(${b.id},'confirmed')" title="Confirm">✅</button>` : ''}
+          ${b.status === 'confirmed' ? `<button class="admin-btn" onclick="updateStatus(${b.id},'checked_out')" title="Checkout">🏁</button>` : ''}
+          ${(b.status === 'pending' || b.status === 'confirmed') && new Date(b.check_out) >= new Date(new Date().setHours(0,0,0,0)) ? `<button class="admin-btn danger" onclick="updateStatus(${b.id},'rejected')" title="Reject">❌</button>` : ''}
+          ${b.status === 'checked_out' || b.status === 'rejected' || b.status === 'cancelled' ? `<button class="admin-btn danger" onclick="deleteBooking(${b.id})" title="Delete Booking">🗑️</button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="10" style="text-align:center;padding:3rem;color:var(--text-muted);">No bookings found</td></tr>';
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  let filtered = allBookings.filter(b => {
+    const matchQ = !q || b.full_name.toLowerCase().includes(q) || b.booking_ref.toLowerCase().includes(q) || (b.mobile||'').includes(q);
+    const matchSt = !st || b.status === st;
+    return matchQ && matchSt;
+  });
+  renderTable(filtered);
+}
+
+async function updateStatus(id, status) {
+  if (!confirm(`Set booking status to "${status}"?`)) return;
+  try {
+    const res = await fetch(`${API}/api/bookings/${id}/status`, { method:'PATCH', headers:{...authHeaders(),'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+    if (res.ok) loadBookings();
+    else alert('Failed to update status');
+  } catch { alert('Server error'); }
+}
+
+async function deleteBooking(id) {
+  if (!confirm('Are you sure you want to completely delete this booking record?')) return;
+  try {
+    const res = await fetch(`${API}/api/bookings/${id}`, { method:'DELETE', headers: authHeaders() });
+    if (res.ok) loadBookings();
+    else alert('Failed to delete booking');
+  } catch { alert('Server error'); }
+}
+
+async function exportExcel() { window.open(`${API}/api/bookings/export/excel`, '_blank'); }
+
+loadBookings();
+</script>
+</body>
+</html>
+
+

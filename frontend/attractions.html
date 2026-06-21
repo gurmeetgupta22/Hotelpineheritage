@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Local Attractions – Hotel Pine Heritage</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <style>
+    /* Card Styles */
+    .attr-card { background: var(--dark-3); border-radius: 16px; overflow: hidden; position: relative; height: 260px; border:1px solid var(--glass-border); cursor:pointer; transition:transform 0.3s ease; display:flex; flex-direction:column; }
+    .attr-card:hover { transform:translateY(-5px); }
+    .attr-bg { height: 180px; background-size: cover; background-position: center; border-radius: 16px 16px 0 0; flex-shrink:0; }
+    .attr-content { background: transparent; padding: 1.2rem; flex:1; display:flex; align-items:center; justify-content:center; }
+    .attr-content h3 { color: var(--gold); margin:0; font-family:'Playfair Display',serif; font-size:1.4rem; text-align:center; }
+    
+    /* Layout Overrides */
+    .attr-grid-container { display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 2rem; }
+    .attr-grid-container[data-layout="grid"] { display: grid; }
+    
+    .attr-grid-container[data-layout="featured"] { display: grid; }
+    .attr-grid-container[data-layout="featured"] .attr-card:first-child { grid-column: 1 / -1; flex-direction: row; height: 300px; }
+    .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-bg { height: 100%; width: 65%; border-radius: 16px 0 0 16px; }
+    .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-content { width: 35%; align-items: center; justify-content: center; padding: 3rem; text-align: center; }
+    .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-content h3 { font-size: 2.2rem; }
+    
+    .attr-grid-container[data-layout="zigzag"] { display: flex; flex-direction: column; gap: 4rem; padding: 2rem 0; position: relative; align-items: center; }
+    .attr-grid-container[data-layout="zigzag"]::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--gold); opacity: 0.3; transform: translateX(-50%); z-index: 0; }
+    .attr-grid-container[data-layout="zigzag"] .attr-card { width: 45%; max-width: 500px; height: 320px; position: relative; z-index: 1; margin: 0; }
+    .attr-grid-container[data-layout="zigzag"] .attr-card:nth-child(odd) { align-self: flex-start; margin-left: 2%; }
+    .attr-grid-container[data-layout="zigzag"] .attr-card:nth-child(even) { align-self: flex-end; margin-right: 2%; }
+    
+    /* Advanced Modal styling */
+    #detailModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 3000; align-items: center; justify-content: center; backdrop-filter: blur(8px); padding: 2rem; }
+    .modal-box { background: var(--dark-2); border-radius: 16px; border: 1px solid var(--gold); max-width: 800px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .modal-img-wrap { width: 100%; height: 350px; flex-shrink: 0; background: #000; }
+    .modal-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .modal-body { padding: 2rem; overflow-y: auto; flex: 1; }
+    .modal-body h2 { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem; }
+    .modal-body p { color: var(--text-muted); line-height: 1.8; font-size: 1.05rem; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; font-size: 2rem; color: #fff; cursor: pointer; background: rgba(0,0,0,0.5); border: none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background 0.3s; z-index:10; }
+    .modal-close:hover { background: var(--gold); color:var(--dark); }
+
+    @media (max-width:768px) {
+      .attr-grid-container[data-layout="zigzag"]::before { display: none; }
+      .attr-grid-container[data-layout="zigzag"] .attr-card { width: 100%; max-width: 100%; align-self: center !important; margin: 0 !important; }
+      .attr-grid-container[data-layout="featured"] .attr-card:first-child { grid-column: auto; flex-direction: column; height: 300px; }
+      .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-bg { width: 100%; height: 200px; border-radius: 16px 16px 0 0; }
+      .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-content { width: 100%; padding: 1.5rem; }
+      .attr-grid-container[data-layout="featured"] .attr-card:first-child .attr-content h3 { font-size: 1.6rem; }
+      .modal-img-wrap { height: 250px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <img src="/static/logo.png" style="height:46px;width:auto;object-fit:contain;" alt="Logo" onerror="this.style.display='none'" />
+    <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;">Hotel Pine Heritage</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/static/index.html">Home</a></li>
+    <li><a href="/static/rooms.html">Rooms</a></li>
+    <li><a href="/static/menu.html">Restaurant</a></li>
+    <li><a href="/static/attractions.html" style="color:var(--gold)">Attractions</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<div class="rooms-header" style="background:var(--dark);padding-top:100px;">
+  <span class="section-label">Explore Patnitop</span>
+  <h1 class="section-title" style="margin:0.5rem 0;">Nearby Attractions</h1>
+  <p style="color:var(--text-muted);max-width:500px;margin:0 auto;line-height:1.7;">Discover the breathtaking beauty and thrilling experiences around Hotel Pine Heritage.</p>
+</div>
+
+<!-- ATTRACTIONS -->
+<section id="attractions" style="padding-top:2rem;">
+  <div class="container">
+    <div id="attrContainer" class="attr-grid-container" data-layout="grid">
+      <div style="text-align:center;padding:4rem;color:var(--text-muted);grid-column:1/-1;">Loading attractions...</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-bottom" style="margin-top:0;padding-top:2rem;text-align:center;">
+    <p>© 2024 Hotel Pine Heritage. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal" onclick="if(event.target === this) closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div class="modal-img-wrap">
+      <img id="mImg" src="" alt="Attraction"/>
+    </div>
+    <div class="modal-body">
+      <h2 id="mTitle">Title</h2>
+      <p id="mDesc">Description</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let attractionsData = [];
+
+async function loadAttractions() {
+  try {
+    const layoutRes = await fetch(`${API}/api/settings/attractions_layout`);
+    const container = document.getElementById('attrContainer');
+    
+    if(layoutRes.ok) {
+      const layoutData = await layoutRes.json();
+      if(layoutData.value) {
+        container.dataset.layout = layoutData.value;
+      }
+    }
+
+    const res = await fetch(`${API}/api/attractions/`);
+    attractionsData = await res.json();
+    
+    if(!attractionsData.length) {
+      container.innerHTML = '<div style="text-align:center;color:var(--text-muted);grid-column:1/-1;padding:4rem;">No attractions listed at the moment. Check back soon!</div>';
+      return;
+    }
+    
+    container.innerHTML = attractionsData.map(a => `
+      <div class="attr-card reveal" onclick="openModal(${a.id})">
+        <div class="attr-bg" style="background-image:url('${API}/${a.image_path.replace(/\\/g, '/')}')"></div>
+        <div class="attr-content">
+          <h3>${a.title}</h3>
+        </div>
+      </div>
+    `).join('');
+    
+    // Setup scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+function openModal(id) {
+  const a = attractionsData.find(x => x.id === id);
+  if(!a) return;
+  document.getElementById('mImg').src = `${API}/${a.image_path.replace(/\\/g, '/')}`;
+  document.getElementById('mTitle').textContent = a.title;
+  document.getElementById('mDesc').textContent = a.description;
+  document.getElementById('detailModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('detailModal').style.display = 'none';
+  document.getElementById('mImg').src = '';
+  document.body.style.overflow = 'auto';
+}
+
+loadAttractions();
+</script>
+</body>
+</html>

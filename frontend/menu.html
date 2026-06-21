@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Restaurant Menu – Hotel Hotel Pine Heritage</title>
+  <meta name="description" content="Explore our award-winning multi-cuisine restaurant menu. Starters, main course, desserts, and beverages."/>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--dark);font-family:'Playfair Display',serif;">GL</div>
+    <span>Hotel Pine Heritage</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/static/index.html">Home</a></li>
+    <li><a href="/static/rooms.html">Rooms</a></li>
+    <li><a href="/" style="color:var(--gold)">Menu</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<div class="menu-hero">
+  <span class="section-label">Fine Dining</span>
+  <h1 class="section-title" style="margin:0.5rem 0;">Our Restaurant Menu</h1>
+  <p style="color:var(--text-muted);max-width:520px;margin:0 auto 2rem;line-height:1.7;">Savor authentic flavors crafted by our award-winning chefs using the finest ingredients</p>
+
+  <!-- Legend -->
+  <div style="display:flex;gap:1.5rem;justify-content:center;font-size:0.85rem;color:var(--text-muted);margin-bottom:2rem;">
+    <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:3px;background:#27ae60;border:1.5px solid #27ae60;display:inline-block;"></span> Vegetarian</span>
+    <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:3px;background:#e74c3c;border:1.5px solid #e74c3c;display:inline-block;"></span> Non-Vegetarian</span>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="menu-cats" id="menuCats">
+    <button class="cat-btn active" data-cat="all" onclick="filterMenu('all',this)">🍽️ All</button>
+    <button class="cat-btn" data-cat="Starters" onclick="filterMenu('Starters',this)">🥗 Starters</button>
+    <button class="cat-btn" data-cat="Main Course" onclick="filterMenu('Main Course',this)">🍛 Main Course</button>
+    <button class="cat-btn" data-cat="Desserts" onclick="filterMenu('Desserts',this)">🍮 Desserts</button>
+    <button class="cat-btn" data-cat="Beverages" onclick="filterMenu('Beverages',this)">☕ Beverages</button>
+  </div>
+</div>
+
+<!-- MENU ITEMS -->
+<div class="menu-section">
+  <div id="menuContainer">
+    <div style="text-align:center;padding:4rem;color:var(--text-muted);">⏳ Loading menu...</div>
+  </div>
+</div>
+
+<!-- QR CODE SECTION -->
+<div class="qr-section">
+  <h2 class="section-title" style="margin-bottom:0.5rem;">Scan to View Menu</h2>
+  <p style="color:var(--text-muted);margin-bottom:2rem;">Share this QR code with your guests for instant menu access</p>
+  <div class="qr-box">
+    <img id="qrImg" src="" alt="Menu QR Code" style="width:200px;height:200px;"/>
+    <div style="color:#333;font-weight:700;font-size:0.9rem;">Hotel Pine Heritage Restaurant</div>
+    <div style="color:#666;font-size:0.8rem;">Scan to view full menu</div>
+    <a id="qrDownload" download="menu-qr.png" style="margin-top:0.5rem;">
+      <button style="padding:0.5rem 1.2rem;background:linear-gradient(135deg,var(--gold),var(--gold-light));border:none;border-radius:50px;color:var(--dark);font-weight:600;cursor:pointer;font-size:0.85rem;">⬇️ Download QR</button>
+    </a>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let allItems = [];
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+const CATEGORY_ICONS = { 'Starters':'🥗', 'Main Course':'🍛', 'Desserts':'🍮', 'Beverages':'☕', 'Specials':'⭐' };
+const ITEM_EMOJIS = {
+  'Paneer Tikka':'🧀','Crispy Calamari':'🦑','Mushroom Bruschetta':'🍄','Chicken Wings':'🍗','Veg Spring Rolls':'🥟',
+  'Dal Makhani':'🥘','Butter Chicken':'🍗','Grilled Sea Bass':'🐟','Paneer Butter Masala':'🧀','Lamb Rogan Josh':'🍖',
+  'Veg Biryani':'🍚','Gulab Jamun':'🍯','Chocolate Lava Cake':'🍫','Mango Panna Cotta':'🥭','Rasmalai':'🍮',
+  'Fresh Lime Soda':'🍋','Mango Lassi':'🥤','Masala Chai':'☕','Cold Coffee':'☕','Fresh Fruit Juice':'🍹'
+};
+
+async function loadMenu() {
+  try {
+    const res = await fetch(`${API}/api/menu/?available_only=false`);
+    allItems = await res.json();
+    renderMenu(allItems);
+  } catch {
+    document.getElementById('menuContainer').innerHTML = `<div style="text-align:center;padding:4rem;color:var(--text-muted);">⚠️ Menu unavailable. Please start the backend server.</div>`;
+  }
+}
+
+function renderMenu(items) {
+  const grouped = {};
+  items.forEach(item => {
+    if (!grouped[item.category]) grouped[item.category] = [];
+    grouped[item.category].push(item);
+  });
+  const order = ['Starters', 'Main Course', 'Desserts', 'Beverages', 'Specials'];
+  const cats = order.filter(c => grouped[c]).concat(Object.keys(grouped).filter(c => !order.includes(c)));
+  document.getElementById('menuContainer').innerHTML = cats.map(cat => `
+    <div class="menu-category-section" style="margin-bottom:3rem;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <h2 style="font-size:1.4rem;color:var(--gold);">${CATEGORY_ICONS[cat]||'🍽️'} ${cat}</h2>
+        <div style="flex:1;height:1px;background:var(--glass-border);"></div>
+      </div>
+      <div class="menu-items-grid">${grouped[cat].map(menuCard).join('')}</div>
+    </div>`).join('');
+}
+
+function menuCard(item) {
+  const imageHtml = item.image_path
+    ? `<img src="${API}/${item.image_path}" alt="${item.name}" loading="lazy"/>`
+    : `<div class="menu-img-fallback">${ITEM_EMOJIS[item.name] || (item.is_veg ? 'Veg Special' : 'Chef Special')}</div>`;
+  return `
+    <div class="menu-card ${item.is_available ? '' : 'menu-unavailable'}">
+      <div class="menu-img">${imageHtml}</div>
+      <div class="menu-body">
+        <div class="menu-item-header">
+          <div class="menu-item-name">${item.name}</div>
+          <div class="veg-dot ${item.is_veg ? 'veg' : 'nonveg'}" title="${item.is_veg ? 'Vegetarian' : 'Non-Vegetarian'}"></div>
+        </div>
+        <div class="menu-desc">${item.description || ''}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="menu-price">₹${item.price}</div>
+          ${!item.is_available ? '<span style="font-size:0.75rem;color:#e74c3c;background:rgba(231,76,60,0.1);padding:0.2rem 0.6rem;border-radius:50px;">Not Available</span>' : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function filterMenu(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (cat === 'all') renderMenu(allItems);
+  else {
+    const grouped = {[cat]: allItems.filter(i => i.category === cat)};
+    document.getElementById('menuContainer').innerHTML = `
+      <div class="menu-items-grid">${(grouped[cat]||[]).map(menuCard).join('')}</div>`;
+  }
+}
+
+async function loadQR() {
+  try {
+    const url = `${API}/api/qr/menu?base_url=${window.location.origin}`;
+    document.getElementById('qrImg').src = url;
+    document.getElementById('qrDownload').href = url;
+  } catch { document.getElementById('qrImg').style.display='none'; }
+}
+
+loadMenu();
+loadQR();
+</script>
+</body>
+</html>
+

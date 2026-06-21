@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reviews Manager – Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link active" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+<main class="admin-content">
+  <div class="admin-topbar">
+    <h1>Guest Reviews</h1>
+  </div>
+  
+  <div class="table-wrap">
+    <div style="padding:1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--glass-border);">
+      <h3>Manage Reviews</h3>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Guest Name</th>
+            <th>Rating</th>
+            <th>Review Comment</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="reviewsTable">
+          <tr><td colspan="5" style="text-align:center;padding:3rem;">Loading reviews...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+const API = 'http://localhost:8000';
+const token = localStorage.getItem('adminToken');
+if (!token) window.location.href = '/admin/login.html';
+document.getElementById('adminUser').textContent = localStorage.getItem('adminUser') || 'admin';
+function authHeaders() { return { 'Authorization': `Bearer ${token}` }; }
+function logout() { localStorage.removeItem('adminToken'); window.location.href = '/admin/login.html'; }
+
+async function loadReviews() {
+  try {
+    const res = await fetch(`${API}/api/testimonials/all`, { headers: authHeaders() });
+    const reviews = await res.json();
+    document.getElementById('reviewsTable').innerHTML = reviews.length ? reviews.map(r => `
+      <tr>
+        <td style="font-weight:600;">${r.guest_name}</td>
+        <td style="color:var(--gold);">${'⭐'.repeat(r.rating)}</td>
+        <td style="max-width:300px;">${r.comment}</td>
+        <td>
+          <span class="status-badge status-${r.is_approved ? 'confirmed' : 'pending'}">${r.is_approved ? 'Visible' : 'Hidden / Pending'}</span>
+        </td>
+        <td>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            ${!r.is_approved ? `<button class="admin-btn primary" onclick="approveReview(${r.id})">✅ Approve (Show)</button>` : `<button class="admin-btn" onclick="hideReview(${r.id})">🙈 Hide</button>`}
+            <button class="admin-btn danger" onclick="deleteReview(${r.id})">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--text-muted);">No reviews found</td></tr>';
+  } catch(e) { console.error(e); document.getElementById('reviewsTable').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#e74c3c;">Error loading reviews</td></tr>'; }
+}
+
+async function approveReview(id) {
+  try {
+    await fetch(`${API}/api/testimonials/${id}/approve`, {method:'PATCH', headers:authHeaders()});
+    loadReviews();
+  } catch(e) { alert('Error approving review'); }
+}
+
+async function hideReview(id) {
+  try {
+    await fetch(`${API}/api/testimonials/${id}/approve`, {method:'PATCH', headers:authHeaders()});
+    loadReviews();
+  } catch(e) { alert('Error hiding review'); }
+}
+
+async function deleteReview(id) {
+  if (!confirm('Are you sure you want to delete this review permanently?')) return;
+  try {
+    const res = await fetch(`${API}/api/testimonials/${id}`, {method:'DELETE', headers:authHeaders()});
+    if(res.ok) loadReviews();
+    else alert('Failed to delete review');
+  } catch(e) { alert('Error deleting review'); }
+}
+
+loadReviews();
+</script>
+</body>
+</html>
+
+

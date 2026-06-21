@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attractions Management - Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+  <style>
+    .attr-card { background: var(--dark-3); border-radius: 12px; overflow: hidden; position: relative; height:280px; border:1px solid var(--glass-border); display:flex; flex-direction:column; }
+    .attr-bg { height: 140px; background-size: cover; background-position: center; border-radius: 12px 12px 0 0; }
+    .attr-content { padding: 1rem; flex: 1; display: flex; flex-direction: column; }
+    .attr-content h3 { color: var(--gold); font-size:1.2rem; margin-bottom:0.4rem; }
+    .attr-content p { color: var(--text-muted); font-size:0.85rem; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:0.5rem; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Main</div>
+      <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+      <div class="nav-group-label">Inventory</div>
+      <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+      <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+      <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+      <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+      <a class="sidebar-link active" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <div class="nav-group-label">Site</div>
+      <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+      <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-content">
+    <div class="admin-topbar">
+      <h1>Nearby Attractions</h1>
+    </div>
+
+    <!-- PAGE LAYOUT SETTINGS -->
+    <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;background:var(--dark-2);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h3 style="font-size:1.1rem;margin-bottom:0.5rem;">🎨 Attractions Page Layout</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Choose how attraction boxes are displayed on the public site.</p>
+        </div>
+        <div style="display:flex;gap:1rem;align-items:center;">
+          <select id="attrPageLayout" class="form-control" style="width:200px;" onchange="saveAttrLayout()">
+            <option value="grid">Grid (Default)</option>
+            <option value="zigzag">Timeline / Zig-Zag</option>
+            <option value="featured">Featured Hero Stack</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD ATTRACTION -->
+    <div class="table-wrap" style="padding:1.5rem;margin-bottom:2rem;background:var(--dark-2);">
+      <h3 style="margin-bottom:1.5rem;font-size:1.2rem;border-bottom:1px solid var(--glass-border);padding-bottom:1rem;">Add New Attraction</h3>
+      <form id="addAttrForm" onsubmit="addAttraction(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Title</label>
+          <input type="text" id="attrTitle" class="form-control" required placeholder="e.g. Patnitop Park" />
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Background Image</label>
+          <input type="file" id="attrImage" class="form-control" accept="image/*" required style="padding:0.4rem;" />
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Description (Shows in popup)</label>
+          <textarea id="attrDesc" class="form-control" rows="4" required placeholder="A beautiful park with lush green grass..."></textarea>
+        </div>
+        <button type="submit" class="admin-btn primary" id="addBtn" style="grid-column:1/-1;width:fit-content;padding:0.8rem 2rem;">Add Attraction ➕</button>
+      </form>
+    </div>
+
+    <!-- CURRENT ATTRACTIONS -->
+    <div class="table-wrap" style="background:var(--dark-2);">
+      <div class="table-header" style="padding:1.5rem;border-bottom:1px solid var(--glass-border);">
+        <h2 style="font-size:1.2rem;">Current Attractions</h2>
+      </div>
+      <div id="attrGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem;padding:1.5rem;">
+        <div style="color:var(--text-muted);">Loading...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+function authHeaders(){ const t=localStorage.getItem('adminToken'); if(!t){window.location.href='/admin/login.html';} return {'Authorization':`Bearer ${t}`}; }
+function logout(){ localStorage.removeItem('adminToken'); window.location.href='/admin/login.html'; }
+
+async function loadSettings() {
+  try {
+    const res = await fetch(`${API}/api/settings/attractions_layout`);
+    if(res.ok) {
+      const data = await res.json();
+      if(data.value) document.getElementById('attrPageLayout').value = data.value;
+    }
+  } catch(e){}
+}
+
+async function saveAttrLayout() {
+  const val = document.getElementById('attrPageLayout').value;
+  try {
+    const res = await fetch(`${API}/api/settings/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: JSON.stringify({ key: 'attractions_layout', value: val })
+    });
+    if(!res.ok) throw new Error();
+    alert('Layout saved successfully! Refresh the public Attractions page to see the change.');
+  } catch(e) { alert('Error saving layout'); }
+}
+
+async function loadAttractions() {
+  try {
+    const res = await fetch(`${API}/api/attractions/`);
+    const data = await res.json();
+    const grid = document.getElementById('attrGrid');
+    if(!data.length) { grid.innerHTML='<div style="color:var(--text-muted);grid-column:1/-1;">No attractions added yet.</div>'; return; }
+    
+    grid.innerHTML = data.map(a => `
+      <div class="attr-card">
+        <div class="attr-bg" style="background-image:url('${API}/${a.image_path.replace(/\\/g, '/')}')"></div>
+        <div class="attr-content">
+          <h3>${a.title}</h3>
+          <p>${a.description}</p>
+          <button class="admin-btn danger" style="margin-top:auto;width:fit-content;padding:0.4rem 1rem;font-size:0.8rem;" onclick="deleteAttraction(${a.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function addAttraction(e) {
+  e.preventDefault();
+  const btn = document.getElementById('addBtn');
+  btn.textContent = 'Adding...'; btn.disabled = true;
+  
+  const fd = new FormData();
+  fd.append('title', document.getElementById('attrTitle').value);
+  fd.append('layout', 'box'); // hardcoded as per new spec
+  fd.append('description', document.getElementById('attrDesc').value);
+  fd.append('image', document.getElementById('attrImage').files[0]);
+
+  try {
+    const res = await fetch(`${API}/api/attractions/`, {
+      method: 'POST', headers: authHeaders(), body: fd
+    });
+    if(res.ok) {
+      e.target.reset();
+      loadAttractions();
+    } else { alert('Failed to add attraction.'); }
+  } catch(err) { alert('Network error.'); }
+  
+  btn.textContent = 'Add Attraction ➕'; btn.disabled = false;
+}
+
+async function deleteAttraction(id) {
+  if(!confirm('Delete this attraction?')) return;
+  try {
+    const res = await fetch(`${API}/api/attractions/${id}`, { method: 'DELETE', headers: authHeaders() });
+    if(res.ok) loadAttractions();
+    else alert('Failed to delete.');
+  } catch(e) { alert('Network error.'); }
+}
+
+loadSettings();
+loadAttractions();
+</script>
+</body>
+</html>

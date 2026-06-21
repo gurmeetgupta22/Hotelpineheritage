@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hotel Hotel Pine Heritage – Luxury Stay & Fine Dining</title>
+  <meta name="description" content="Experience unparalleled luxury at Hotel Hotel Pine Heritage. Premium rooms, world-class dining, and exceptional hospitality await you."/>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <style>
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .about-visual { position: relative; }
+    .about-img-main { width: 100%; border-radius: 20px; aspect-ratio: 4/3; object-fit: cover; }
+    .about-img-accent {
+      position: absolute; bottom: -2rem; right: -2rem;
+      width: 55%; border-radius: 16px; border: 4px solid var(--dark);
+      aspect-ratio: 1; object-fit: cover;
+    }
+    .about-badge-float {
+      position: absolute; top: 2rem; left: -2rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--dark); padding: 1rem 1.5rem; border-radius: 14px;
+      font-weight: 700; font-size: 0.85rem; text-align: center; z-index: 2;
+    }
+    .about-badge-float span { display: block; font-size: 1.8rem; font-family: 'Playfair Display', serif; }
+    .about-text { display: flex; flex-direction: column; gap: 1.5rem; }
+    .about-features { display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap; }
+    .about-feature { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--text-muted); }
+    .about-feature span:first-child { color: var(--gold); font-size: 1.2rem; }
+    .gold-line { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); border-radius: 2px; margin-bottom: 1rem; }
+    #about { background: var(--dark-2); }
+    #amenities { background: var(--dark); }
+    #gallery { background: var(--dark-3); }
+    #testimonials { background: var(--dark-2); }
+    #contact { background: var(--dark); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <img src="/static/logo.png" style="height:46px;width:auto;object-fit:contain;" alt="Logo" onerror="this.style.display='none'" />
+    <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;">Hotel Pine Heritage</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#amenities">Amenities</a></li>
+    <li><a href="/static/rooms.html">Rooms</a></li>
+    <li><a href="/static/menu.html">Restaurant</a></li>
+    <li><a href="/static/attractions.html">Attractions</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><button class="btn-outline booking-lookup-trigger" onclick="openBookingLookup()" style="padding:0.6rem 1.2rem;font-size:0.82rem;">Check My Bookings</button></li>
+    <li><a href="/static/rooms.html" class="nav-cta">Book Now</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Luxury 5-Star Experience</div>
+    <h1 class="hero-title">Welcome To<br/>Hotel Pine Heritage</h1>
+    <p class="hero-sub">Discover a world of unparalleled elegance, exquisite dining,<br/>and warm hospitality at Hotel Hotel Pine Heritage.</p>
+    <div class="hero-actions">
+      <a href="/static/rooms.html"><button class="btn-primary">Book Your Stay</button></a>
+      <a href="/static/menu.html"><button class="btn-outline">Explore Menu</button></a>
+    </div>
+    <button class="btn-outline booking-lookup-trigger" onclick="openBookingLookup()">Check My Bookings</button>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- STATS BAR (Removed as requested) -->
+<!--
+<div class="stats-bar">
+  <div class="stats-grid">
+    <div><div class="stat-num" data-count="150">0</div><div class="stat-label">Luxury Rooms</div></div>
+    <div><div class="stat-num" data-count="25">0</div><div class="stat-label">Years of Excellence</div></div>
+    <div><div class="stat-num" data-count="50000">0</div><div class="stat-label">Happy Guests</div></div>
+    <div><div class="stat-num" data-count="98">0</div><div class="stat-label">% Satisfaction</div></div>
+  </div>
+</div>
+-->
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <img src="https://images.unsplash.com/photo-1542314831-c6a4d27160c9?auto=format&fit=crop&q=80" class="about-img-main" onerror="this.style.display='none'" />
+        <div class="about-badge-float">
+          <span>10</span>Years of Excellence
+        </div>
+      </div>
+      <div class="about-text reveal">
+        <div class="gold-line"></div>
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title">Welcome to<br/>Hotel Pine Heritage</h2>
+        <p style="color:var(--text-muted);line-height:1.8;">Hotel Pine Heritage in Patnitop offers a tranquil escape amidst the stunning landscapes of Jammu and Kashmir. Set against a backdrop of lush pine forests and majestic mountains, the hotel blends traditional charm with modern comforts, providing guests with a serene retreat in this picturesque hill station.</p>
+        <p style="color:var(--text-muted);line-height:1.8;">The well-appointed rooms and suites are designed for relaxation, featuring elegant decor and breathtaking views. With amenities such as a multi-cuisine restaurant, high-speed Wi-Fi, and attentive service, Hotel Pine Heritage ensures a memorable stay while allowing guests to explore the natural beauty and outdoor activities that Patnitop has to offer.</p>
+        <div class="about-features">
+          <div class="about-feature"><span>✦</span><span>World-class cuisine</span></div>
+          <div class="about-feature"><span>✦</span><span>Concierge service</span></div>
+          <div class="about-feature"><span>✦</span><span>24/7 room service</span></div>
+        </div>
+        <a href="/static/rooms.html"><button class="btn-primary" style="margin-top:1rem;width:fit-content;">Explore Our Rooms →</button></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section id="amenities">
+  <div class="container text-center">
+    <span class="section-label reveal">What We Offer</span>
+    <h2 class="section-title reveal">World-Class Amenities</h2>
+    <p class="section-desc reveal">Every facility crafted for your comfort and pleasure</p>
+    <div class="amenities-grid" style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:2rem;">
+      <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Loading amenities...</div>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS SLIDER -->
+<section id="highlights" style="background:var(--dark-2);">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label reveal">Experience</span>
+      <h2 class="section-title reveal">Rooms & Dining</h2>
+      <p class="section-desc reveal">A glimpse of our luxurious stays and exquisite culinary offerings</p>
+    </div>
+    
+    <div style="margin-top:3rem;" class="reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;">Featured Accommodations</h3>
+        <a href="/static/rooms.html" style="color:var(--gold);text-decoration:none;font-weight:600;">View All →</a>
+      </div>
+      <div id="homeRoomsSlider" style="display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;">
+        <div style="color:var(--text-muted);">Loading rooms...</div>
+      </div>
+    </div>
+
+    <div style="margin-top:4rem;" class="reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;">Culinary Delights</h3>
+        <a href="/static/menu.html" style="color:var(--gold);text-decoration:none;font-weight:600;">View Menu →</a>
+      </div>
+      <div id="homeMenuSlider" style="display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;">
+        <div style="color:var(--text-muted);">Loading menu...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label reveal">Visual Journey</span>
+      <h2 class="section-title reveal">Gallery</h2>
+      <p class="section-desc reveal">A glimpse into the world of Hotel Pine Heritage</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid" style="margin-top:3rem;">
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container text-center">
+    <span class="section-label reveal">Guest Reviews</span>
+    <h2 class="section-title reveal">What Our Guests Say</h2>
+    <div style="margin-top:1rem;">
+      <button class="btn-outline" onclick="openReviewModal()">Write a Review</button>
+    </div>
+    <div class="testimonials-grid" id="testimonialsGrid" style="margin-top:2rem;"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label reveal">Get In Touch</span>
+      <h2 class="section-title reveal">Contact Us</h2>
+    </div>
+    <div class="contact-grid" style="margin-top:3rem;">
+      <form class="contact-form glass-card" style="padding:2.5rem;" onsubmit="submitContact(event)">
+        <h3 style="font-size:1.4rem;margin-bottom:0.5rem;">Send a Message</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.5rem;">We'll respond within 24 hours</p>
+        <div class="form-group"><label>Your Name</label><input class="form-control" placeholder="John Doe" id="cName" required/></div>
+        <div class="form-group"><label>Email Address</label><input type="email" class="form-control" placeholder="john@example.com" id="cEmail" required/></div>
+        <div class="form-group"><label>Subject</label><input class="form-control" placeholder="Booking enquiry..." id="cSubject"/></div>
+        <div class="form-group"><label>Message</label><textarea class="form-control" id="cMsg" placeholder="Tell us how we can help..." rows="4" required></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:0.5rem;">Send Message ✉️</button>
+      </form>
+      <div class="contact-info reveal">
+        <div class="contact-item"><span class="contact-icon">📍</span><div><h4>Address</h4><p><a href="#" style="color:var(--gold);text-decoration:none;">Near Railway huts, patnitop,<br/>Jammu and kashmir</a></p></div></div>
+        <div class="contact-item"><span class="contact-icon">📞</span><div><h4>Phone</h4><p>For Reservation: +91 8899923111<br/>Front Office: +91 8899978111<br/>GM: +91 8899923111</p></div></div>
+        <div class="contact-item"><span class="contact-icon">📧</span><div><h4>Email</h4><p><a href="mailto:sales@hotelpineheritage.com" style="color:var(--text);text-decoration:none;">sales@hotelpineheritage.com</a></p></div></div>
+        <div class="contact-item"><span class="contact-icon">🕐</span><div><h4>Check-in / Check-out</h4><p>Check-in: 2:00 PM onwards<br/>Check-out: 11:00 AM</p></div></div>
+        <div class="map-frame">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d241317.11609823352!2d72.74110193278539!3d19.08252598521222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c6306644edc1%3A0x5da4ed8f8d648c69!2sMumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1702000000000" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING LOOKUP MODAL -->
+<div id="bookingModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(5px);">
+  <div class="glass-card" style="width:100%; max-width:500px; padding:2.5rem; background:var(--dark); position:relative;">
+    <button onclick="closeBookingLookup()" style="position:absolute; right:1.5rem; top:1.5rem; background:none; border:none; color:var(--text); font-size:1.8rem; cursor:pointer; line-height:1;">&times;</button>
+    <h3 style="margin-bottom:1.5rem; font-size:1.6rem;">Check My Bookings</h3>
+    <form id="bookingLookupForm" onsubmit="lookupBookings(event)">
+      <div class="form-group">
+        <label>Registered Mobile Number</label>
+        <input type="text" id="lookupMobile" class="form-control" placeholder="Enter 10-digit mobile number" required />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; margin-top:1.5rem; padding:0.9rem;">Search Bookings</button>
+    </form>
+    <div id="bookingLookupResults" class="booking-results" style="margin-top:1.5rem; max-height:300px; overflow-y:auto; padding-right:0.5rem;"></div>
+  </div>
+</div>
+
+<!-- WRITE A REVIEW MODAL -->
+<div id="reviewModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(5px);">
+  <div class="glass-card" style="width:100%; max-width:500px; padding:2.5rem; background:var(--dark); position:relative;">
+    <button onclick="closeReviewModal()" style="position:absolute; right:1.5rem; top:1.5rem; background:none; border:none; color:var(--text); font-size:1.8rem; cursor:pointer; line-height:1;">&times;</button>
+    <h3 style="margin-bottom:1.5rem; font-size:1.6rem;">Write a Review</h3>
+    <form id="reviewForm" onsubmit="submitReview(event)">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="rName" class="form-control" placeholder="John Doe" required />
+      </div>
+      <div class="form-group" style="margin-top:1rem;">
+        <label>Rating (1-5)</label>
+        <select id="rRating" class="form-control" required>
+          <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+          <option value="4">⭐⭐⭐⭐ (4/5)</option>
+          <option value="3">⭐⭐⭐ (3/5)</option>
+          <option value="2">⭐⭐ (2/5)</option>
+          <option value="1">⭐ (1/5)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:1rem;">
+        <label>Review Comment</label>
+        <textarea id="rComment" class="form-control" rows="4" placeholder="Tell us about your experience..." required></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; margin-top:1.5rem; padding:0.9rem;">Submit Review</button>
+    </form>
+    <div id="reviewFeedback" style="margin-top:1rem; text-align:center;"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);">Hotel Pine Heritage</div>
+      <p>A world of luxury, elegance, and warm hospitality. Your perfect stay awaits.</p>
+    </div>
+    <div class="footer-col"><h5>Quick Links</h5><ul>
+      <li><a href="#about">About</a></li><li><a href="/static/rooms.html">Rooms</a></li>
+      <li><a href="/static/menu.html">Restaurant</a></li><li><a href="/static/attractions.html">Attractions</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Services</h5><ul>
+      <li><a href="#">Spa & Wellness</a></li><li><a href="#">Event Planning</a></li>
+      <li><a href="#">Airport Transfer</a></li><li><a href="#">Concierge</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Admin</h5><ul>
+      <li><a href="/admin/login.html">Admin Login</a></li><li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Terms of Service</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--glass-border);">
+    <p>© 2024 Hotel Hotel Pine Heritage. All rights reserved.</p>
+    <p style="color:var(--gold);">Crafted with ♥ for extraordinary experiences</p>
+  </div>
+</footer>
+
+<button class="dark-toggle" title="Toggle theme">🌙</button>
+
+<script>
+const API = 'http://localhost:8000';
+
+// Booking Lookup
+function openBookingLookup() { document.getElementById('bookingModal').style.display = 'flex'; }
+function closeBookingLookup() { document.getElementById('bookingModal').style.display = 'none'; document.getElementById('bookingLookupResults').innerHTML = ''; document.getElementById('lookupMobile').value = ''; }
+async function lookupBookings(e) {
+  e.preventDefault();
+  const mobile = document.getElementById('lookupMobile').value;
+  const resultsDiv = document.getElementById('bookingLookupResults');
+  resultsDiv.innerHTML = '<div style="text-align:center; color:var(--text-muted);">Searching...</div>';
+  try {
+    const res = await fetch(`${API}/api/bookings/lookup/by-mobile/${mobile}`);
+    if(!res.ok) {
+      const err = await res.json();
+      resultsDiv.innerHTML = `<div style="color:#e74c3c; text-align:center;">${err.detail || 'Error finding bookings'}</div>`;
+      return;
+    }
+    const data = await res.json();
+    if(data.length === 0) {
+      resultsDiv.innerHTML = '<div style="text-align:center; color:var(--text-muted);">No bookings found for this number.</div>';
+      return;
+    }
+    resultsDiv.innerHTML = data.map(b => `
+      <div class="booking-result-card">
+        <div class="booking-result-head">
+          <span class="booking-result-ref">${b.booking_ref}</span>
+          <span style="font-size:0.8rem; padding:0.2rem 0.6rem; border-radius:4px; background:${b.status==='confirmed'?'rgba(46,204,113,0.2)':'rgba(231,76,60,0.2)'}; color:${b.status==='confirmed'?'#27ae60':'#e74c3c'};">${b.status.toUpperCase()}</span>
+        </div>
+        <div class="booking-result-grid" style="margin-bottom:1rem;">
+          <div><strong>Guest Name</strong>${b.full_name}</div>
+          <div><strong>Mobile</strong>${b.mobile}</div>
+          <div><strong>Email</strong>${b.email || 'N/A'}</div>
+          <div><strong>Address</strong>${b.address}</div>
+          <div><strong>Room</strong>${b.room_type || 'N/A'} (${b.room_number || 'TBD'})</div>
+          <div><strong>Check In</strong>${new Date(b.check_in).toLocaleDateString()}</div>
+          <div><strong>Check Out</strong>${new Date(b.check_out).toLocaleDateString()}</div>
+          <div><strong>Amount</strong>₹${b.total_amount}</div>
+        </div>
+        ${b.status !== 'cancelled' && b.status !== 'checked_out' && b.status !== 'rejected' && new Date(b.check_in) > new Date() ? `
+          <button class="btn-outline" style="width:100%; color:#e74c3c; border-color:rgba(231,76,60,0.3); padding:0.6rem; font-size:0.85rem;" onclick="cancelUserBooking(${b.id}, '${mobile}')">Cancel Booking</button>
+        ` : ''}
+      </div>
+    `).join('');
+  } catch(err) {
+    resultsDiv.innerHTML = '<div style="color:#e74c3c; text-align:center;">Network error. Please try again later.</div>';
+  }
+}
+
+async function cancelUserBooking(id, mobile) {
+  if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) return;
+  try {
+    const res = await fetch(`${API}/api/bookings/${id}/cancel`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile: mobile })
+    });
+    if (res.ok) {
+      alert('Booking cancelled successfully.');
+      // Re-trigger the search to refresh results
+      document.getElementById('bookingLookupForm').dispatchEvent(new Event('submit'));
+    } else {
+      const data = await res.json();
+      alert(data.detail || 'Failed to cancel booking.');
+    }
+  } catch (err) {
+    alert('Server error. Please try again later.');
+  }
+}
+
+// Load Gallery
+async function loadGallery() {
+  try {
+    const res = await fetch(`${API}/api/gallery/`);
+    const allImages = await res.json();
+    const images = allImages.filter(i => i.category !== 'hero');
+    const grid = document.getElementById('galleryGrid');
+    
+    // Load Layout Setting
+    const layoutRes = await fetch(`${API}/api/settings/gallery_layout`);
+    const layoutData = await layoutRes.json();
+    if (layoutData.value) {
+      grid.dataset.layout = layoutData.value;
+      if (layoutData.value === 'masonry') {
+        grid.style.display = 'block';
+        grid.style.columns = '3';
+        grid.style.columnGap = '1rem';
+      } else if (layoutData.value === 'carousel') {
+        grid.style.display = 'flex';
+        grid.style.overflowX = 'auto';
+        grid.style.scrollSnapType = 'x mandatory';
+      }
+    }
+
+    const displayImages = images.slice(0, 5);
+    const hasMore = images.length > 5;
+
+    if (!images.length) {
+      grid.innerHTML = `
+        <div class="gallery-item reveal visible"><div class="gallery-item-fallback">Lobby</div></div>
+        <div class="gallery-item reveal visible"><div class="gallery-item-fallback">Suite</div></div>
+        <div class="gallery-item reveal visible"><div class="gallery-item-fallback">Restaurant</div></div>
+      `;
+      return;
+    }
+    grid.innerHTML = displayImages.map(img => `
+      <div class="gallery-item reveal visible" style="${grid.dataset.layout === 'masonry' ? 'margin-bottom:1rem; display:inline-block; width:100%; break-inside:avoid;' : ''}${grid.dataset.layout === 'carousel' ? 'min-width:300px; scroll-snap-align:start;' : ''}">
+        <img src="${API}/${img.image_path.replace(/\\/g, '/')}" alt="${img.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="gallery-item-fallback" style="display:none;">${img.title}</div>
+        <div class="gallery-item-overlay">
+          <span style="color:#fff;font-weight:600;">${img.title}</span>
+        </div>
+      </div>
+    `).join('');
+
+    if (hasMore) {
+      grid.insertAdjacentHTML('beforeend', `
+        <div class="gallery-item reveal visible" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--dark-2);cursor:pointer;min-height:160px;border-radius:12px;border:1px solid var(--gold);padding:1rem;box-sizing:border-box;${grid.dataset.layout === 'masonry' ? 'margin-bottom:1rem; display:inline-flex; width:100%; break-inside:avoid; vertical-align:top;' : ''}${grid.dataset.layout === 'carousel' ? 'min-width:300px; scroll-snap-align:start;' : ''}" onclick="window.location.href='/static/gallery.html'">
+          <div style="text-align:center;color:var(--gold);font-weight:600;display:flex;flex-direction:column;gap:0.5rem;">
+            <span style="font-size:2rem;">+${images.length - 5}</span>
+            <span>View More Images</span>
+          </div>
+        </div>
+      `);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+loadGallery();
+
+// Load About Image
+async function loadAboutImage() {
+  try {
+    const res = await fetch(`${API}/api/settings/about_image_path`);
+    const data = await res.json();
+    if(data.value) {
+      const img = document.querySelector('.about-img-main');
+      if(img) img.src = `${API}/${data.value.replace(/\\/g, '/')}`;
+    }
+  } catch(e) {}
+}
+loadAboutImage();
+
+// Load Home Highlights (Rooms & Menu)
+async function loadHomeHighlights() {
+  try {
+    const rRes = await fetch(`${API}/api/rooms/`);
+    if(rRes.ok) {
+      const rooms = await rRes.json();
+      const rContainer = document.getElementById('homeRoomsSlider');
+      rContainer.innerHTML = rooms.slice(0, 6).map(r => {
+        let img = '';
+        try { if(r.images) { const p = JSON.parse(r.images); if(p.length) img = p[0].replace(/\\/g, '/'); } }catch(e){}
+        return `
+        <div class="glass-card" style="min-width:300px;width:300px;scroll-snap-align:start;cursor:pointer;overflow:hidden;padding:0;transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='/static/rooms.html'">
+          <div style="height:200px;background:var(--dark-3);display:flex;align-items:center;justify-content:center;position:relative;">
+            ${img ? `<img src="${API}/${img}" style="width:100%;height:100%;object-fit:cover;"/>` : '<span style="font-size:3rem;">🛏️</span>'}
+          </div>
+          <div style="padding:1.5rem;">
+            <h4 style="font-size:1.2rem;margin-bottom:0.5rem;">${r.room_type}</h4>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${r.description || 'Luxurious comfort awaits.'}</p>
+            <div style="color:var(--gold);font-weight:600;">₹${r.price_per_night} / night</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    
+    const mRes = await fetch(`${API}/api/menu/`);
+    if(mRes.ok) {
+      const menu = await mRes.json();
+      const mContainer = document.getElementById('homeMenuSlider');
+      mContainer.innerHTML = menu.slice(0, 6).map(m => `
+        <div class="glass-card" style="min-width:300px;width:300px;scroll-snap-align:start;cursor:pointer;overflow:hidden;padding:0;transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='/static/menu.html'">
+          <div style="height:200px;background:var(--dark-3);display:flex;align-items:center;justify-content:center;position:relative;">
+            ${m.image_path ? `<img src="${API}/${m.image_path.replace(/\\/g, '/')}" style="width:100%;height:100%;object-fit:cover;"/>` : '<span style="font-size:3rem;">🍽️</span>'}
+          </div>
+          <div style="padding:1.5rem;">
+            <h4 style="font-size:1.2rem;margin-bottom:0.5rem;">${m.name}</h4>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${m.description || 'Delicious freshly prepared meal.'}</p>
+            <div style="color:var(--gold);font-weight:600;">₹${m.price}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch(e) {}
+}
+// Fetch and render Amenities
+async function loadAmenities() {
+  try {
+    const res = await fetch(`${API}/api/amenities/`);
+    const data = await res.json();
+    const grid = document.querySelector('.amenities-grid');
+    if(!grid) return;
+    
+    if(!data.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No amenities currently listed.</div>';
+      return;
+    }
+    
+    grid.innerHTML = data.map(a => `
+      <div class="amenity-card reveal" style="width:150px;display:flex;flex-direction:column;align-items:center;gap:0.6rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:1rem 0.8rem;flex-shrink:0;">
+        <img src="${API}/${a.image_path.replace(/\\/g, '/')}" alt="${a.title}" style="width:110px;height:110px;object-fit:cover;border-radius:10px;" onerror="this.style.display='none'"/>
+        <h4 style="font-size:0.85rem;font-weight:600;margin:0;text-align:center;line-height:1.3;">${a.title}</h4>
+        <p style="font-size:0.72rem;color:var(--text-muted);margin:0;text-align:center;line-height:1.3;">${a.description}</p>
+      </div>
+    `).join('');
+    
+    // Attach observers to new reveal elements
+    if (typeof revealObs !== 'undefined') {
+      document.querySelectorAll('.amenity-card.reveal').forEach(el => revealObs.observe(el));
+    }
+  } catch(e) { console.error('Failed to load amenities', e); }
+}
+
+loadHomeHighlights();
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// Hamburger
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// Animated particles
+(function createParticles() {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*10}s;`;
+    c.appendChild(p);
+  }
+})();
+
+// Count-up animation
+function countUp(el, target) {
+  let cur = 0; const duration = 2000; const step = target / (duration / 16);
+  const interval = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = Math.floor(cur).toLocaleString() + (el.dataset.count == 98 ? '%' : '+');
+    if (cur >= target) clearInterval(interval);
+  }, 16);
+}
+const statNums = document.querySelectorAll('[data-count]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { countUp(e.target, +e.target.dataset.count); observer.unobserve(e.target); } });
+}, { threshold: 0.5 });
+statNums.forEach(n => observer.observe(n));
+
+// Scroll reveal
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// Load testimonials
+async function loadTestimonials() {
+  try {
+    const res = await fetch(`${API}/api/testimonials/`);
+    const data = await res.json();
+    const grid = document.getElementById('testimonialsGrid');
+    if (!data.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem;">Be the first to share your experience!</div>';
+    } else {
+      renderTestimonials(data);
+    }
+  } catch(e) { console.error(e); }
+}
+function renderTestimonials(data) {
+  document.getElementById('testimonialsGrid').innerHTML = data.map(t => `
+    <div class="testimonial-card glass-card">
+      <div class="stars">${'⭐'.repeat(t.rating)}</div>
+      <p class="testimonial-text">${t.comment}</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">${t.guest_name[0]}</div>
+        <div><div class="author-name">${t.guest_name}</div><div class="author-room">${t.room_type||'Guest'}</div></div>
+      </div>
+    </div>`).join('');
+}
+loadTestimonials();
+
+// Write Review Modal
+function openReviewModal() { document.getElementById('reviewModal').style.display = 'flex'; }
+function closeReviewModal() { document.getElementById('reviewModal').style.display = 'none'; document.getElementById('reviewFeedback').innerHTML = ''; document.getElementById('reviewForm').reset(); }
+async function submitReview(e) {
+  e.preventDefault();
+  const name = document.getElementById('rName').value;
+  const rating = document.getElementById('rRating').value;
+  const comment = document.getElementById('rComment').value;
+  const feedback = document.getElementById('reviewFeedback');
+  feedback.innerHTML = '<span style="color:var(--gold);">Submitting...</span>';
+  try {
+    const res = await fetch(`${API}/api/testimonials/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guest_name: name, rating: parseInt(rating), comment: comment })
+    });
+    if(res.ok) {
+      feedback.innerHTML = '<span style="color:#2ecc71;">Thanks For Providing Us a Feedback!!</span>';
+      setTimeout(closeReviewModal, 3000);
+    } else {
+      feedback.innerHTML = '<span style="color:#e74c3c;">Failed to submit review.</span>';
+    }
+  } catch(e) {
+    feedback.innerHTML = '<span style="color:#e74c3c;">Network error.</span>';
+  }
+}
+
+// Check URL params for review
+if(window.location.search.includes('review=true')) {
+  setTimeout(openReviewModal, 500);
+}
+
+// Load Hero Image / Layout
+async function loadHeroImage() {
+  try {
+    const heroBg = document.querySelector('.hero-bg');
+    
+    // 1. Get layout
+    const layoutRes = await fetch(`${API}/api/settings/hero_layout`);
+    let layout = 'static';
+    if(layoutRes.ok) {
+      const data = await layoutRes.json();
+      if(data.value) layout = data.value;
+    }
+
+    // 2. Get hero images
+    const res = await fetch(`${API}/api/gallery/`);
+    const images = await res.json();
+    const heroImages = images.filter(i => i.category === 'hero').map(i => `${API}/${i.image_path.replace(/\\/g, '/')}`);
+
+    // Fallback to old single image if no new hero images
+    if(heroImages.length === 0) {
+      const oldRes = await fetch(`${API}/api/settings/hero_image_path`);
+      const oldData = await oldRes.json();
+      if(oldData.value) {
+        heroBg.style.background = `url('${API}/${oldData.value.replace(/\\/g, '/')}') center/cover no-repeat`;
+        heroBg.style.opacity = '0.4';
+      }
+      return;
+    }
+
+    if(layout === 'static' || heroImages.length === 1) {
+      heroBg.style.background = `url('${heroImages[0]}') center/cover no-repeat`;
+      heroBg.style.opacity = '0.4';
+    } else {
+      // Slideshow or Fade
+      heroBg.innerHTML = heroImages.map((src, i) => `
+        <div class="hero-slide" style="position:absolute;inset:0;background:url('${src}') center/cover no-repeat;opacity:${i===0?0.4:0};transition:opacity ${layout==='fade'?'1.5s ease-in-out':'0.5s'};"></div>
+      `).join('');
+      heroBg.style.background = 'none';
+      heroBg.style.opacity = '1';
+
+      let current = 0;
+      const slides = heroBg.querySelectorAll('.hero-slide');
+      setInterval(() => {
+        slides[current].style.opacity = '0';
+        current = (current + 1) % slides.length;
+        slides[current].style.opacity = '0.4';
+      }, layout === 'slideshow' ? 4000 : 5000);
+    }
+  } catch(e) {}
+}
+loadHeroImage();
+loadAmenities();
+
+// Contact form
+function submitContact(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = '✅ Message Sent!';
+  btn.style.background = '#2ecc71';
+  setTimeout(() => { btn.textContent = 'Send Message ✉️'; btn.style.background = ''; e.target.reset(); }, 3000);
+}
+</script>
+</body>
+</html>
+

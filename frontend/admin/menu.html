@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Menu – Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link active" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+<main class="admin-content">
+  <div class="admin-topbar">
+    <h1>Menu Management</h1>
+    <div style="display:flex;gap:0.8rem;">
+      <select class="filter-select" id="catFilter" onchange="filterItems()">
+        <option value="">All Categories</option>
+        <option>Starters</option><option>Main Course</option>
+        <option>Desserts</option><option>Beverages</option><option>Specials</option>
+      </select>
+      <button class="admin-btn primary" onclick="openItemModal()">+ Add Item</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Price</th><th>Available</th><th>Actions</th></tr></thead>
+        <tbody id="menuTable"><tr><td colspan="6" style="text-align:center;padding:2rem;">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="modal-overlay" id="itemModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="itemModalTitle">Add Menu Item</h2>
+      <button class="modal-close" onclick="closeItemModal()">&#x2715;</button>
+    </div>
+    <form id="itemForm" onsubmit="saveItem(event)">
+      <input type="hidden" id="editItemId"/>
+      <div class="modal-grid">
+        <div class="form-group modal-full"><label>Item Name *</label><input class="form-control" id="iName" required/></div>
+        <div class="form-group"><label>Category *</label>
+          <select class="form-control" id="iCat" required>
+            <option>Starters</option><option>Main Course</option>
+            <option>Desserts</option><option>Beverages</option><option>Specials</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price (Rs.) *</label><input type="number" class="form-control" id="iPrice" min="0" step="5" required/></div>
+        <div class="form-group"><label>Type</label>
+          <select class="form-control" id="iVeg"><option value="true">Vegetarian</option><option value="false">Non-Vegetarian</option></select>
+        </div>
+        <div class="form-group" id="iAvailGroup" style="display:none;"><label>Available</label>
+          <select class="form-control" id="iAvail"><option value="true">Yes</option><option value="false">No</option></select>
+        </div>
+        <div class="form-group modal-full"><label>Description</label><textarea class="form-control" id="iDesc" rows="2"></textarea></div>
+        <div class="form-group modal-full">
+          <label>Item Image</label>
+          <input type="file" class="form-control" id="iImage" accept="image/*" style="padding:0.5rem;"/>
+          <div class="helper-text">Recommended size: 1200 x 900 px or another 4:3 image for the best fit on the public menu page.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="button" class="btn-outline" onclick="closeItemModal()" style="flex:1;">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex:2;" id="saveItemBtn">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API='http://localhost:8000';
+const token=localStorage.getItem('adminToken');
+if(!token) window.location.href='/admin/login.html';
+document.getElementById('adminUser').textContent=localStorage.getItem('adminUser')||'admin';
+function authHeaders(){return{'Authorization':`Bearer ${token}`};}
+function logout(){localStorage.removeItem('adminToken');window.location.href='/admin/login.html';}
+let allItems=[];
+async function loadMenu(){
+  try{
+    const res=await fetch(`${API}/api/menu/all`,{headers:authHeaders()});
+    allItems=await res.json(); renderTable(allItems);
+  }catch{document.getElementById('menuTable').innerHTML='<tr><td colspan="6" style="color:#e74c3c;text-align:center;">Error</td></tr>';}
+}
+function renderTable(items){
+  document.getElementById('menuTable').innerHTML=items.length?items.map(i=>`
+    <tr>
+      <td><b>${i.name}</b><br/><small style="color:var(--text-muted);">${(i.description||'').substring(0,50)}</small></td>
+      <td><span style="background:rgba(201,168,76,0.1);color:var(--gold);padding:0.2rem 0.6rem;border-radius:50px;font-size:0.78rem;">${i.category}</span></td>
+      <td>${i.is_veg?'Veg':'Non-Veg'}</td>
+      <td style="font-weight:700;color:var(--gold);">Rs.${i.price}</td>
+      <td><span class="status-badge ${i.is_available?'status-confirmed':'status-rejected'}">${i.is_available?'Yes':'No'}</span></td>
+      <td>
+        <button class="admin-btn" onclick="editItem(${i.id})">Edit</button>
+        <button class="admin-btn" onclick="toggleItem(${i.id})">${i.is_available?'Hide':'Show'}</button>
+        <button class="admin-btn danger" onclick="deleteItem(${i.id})">Del</button>
+      </td>
+    </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">No items yet</td></tr>';
+}
+function filterItems(){const c=document.getElementById('catFilter').value;renderTable(c?allItems.filter(i=>i.category===c):allItems);}
+function openItemModal(item=null){
+  document.getElementById('editItemId').value=item?.id||'';
+  document.getElementById('itemModalTitle').textContent=item?'Edit Item':'Add Menu Item';
+  document.getElementById('iName').value=item?.name||'';
+  document.getElementById('iCat').value=item?.category||'Starters';
+  document.getElementById('iPrice').value=item?.price||'';
+  document.getElementById('iVeg').value=item?String(item.is_veg):'true';
+  document.getElementById('iDesc').value=item?.description||'';
+  document.getElementById('iAvailGroup').style.display=item?'':'none';
+  if(item)document.getElementById('iAvail').value=String(item.is_available);
+  document.getElementById('itemModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeItemModal(){document.getElementById('itemModal').classList.remove('open');document.body.style.overflow='';document.getElementById('itemForm').reset();}
+function editItem(id){openItemModal(allItems.find(i=>i.id===id));}
+async function saveItem(e){
+  e.preventDefault();
+  const editId=document.getElementById('editItemId').value;
+  const btn=document.getElementById('saveItemBtn');
+  btn.textContent='Saving...';btn.disabled=true;
+  const fd=new FormData();
+  fd.append('name',document.getElementById('iName').value);
+  fd.append('category',document.getElementById('iCat').value);
+  fd.append('price',document.getElementById('iPrice').value);
+  fd.append('is_veg',document.getElementById('iVeg').value);
+  fd.append('description',document.getElementById('iDesc').value);
+  if(editId)fd.append('is_available',document.getElementById('iAvail').value);
+  const f=document.getElementById('iImage').files[0];
+  if(f)fd.append('image',f);
+  try{
+    const res=await fetch(editId?`${API}/api/menu/${editId}`:`${API}/api/menu/`,{method:editId?'PUT':'POST',headers:authHeaders(),body:fd});
+    if(res.ok){closeItemModal();loadMenu();}
+    else{const d=await res.json();alert(d.detail||'Failed');}
+  }catch{alert('Server error');}
+  btn.textContent='Save Item';btn.disabled=false;
+}
+async function toggleItem(id){try{await fetch(`${API}/api/menu/${id}/toggle`,{method:'PATCH',headers:authHeaders()});loadMenu();}catch{alert('Error');}}
+async function deleteItem(id){if(!confirm('Delete?'))return;try{await fetch(`${API}/api/menu/${id}`,{method:'DELETE',headers:authHeaders()});loadMenu();}catch{alert('Error');}}
+document.getElementById('itemModal').addEventListener('click',e=>{if(e.target===document.getElementById('itemModal'))closeItemModal();});
+loadMenu();
+</script>
+</body>
+</html>
+
+

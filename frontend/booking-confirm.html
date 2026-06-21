@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Confirmed – Hotel Hotel Pine Heritage</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <style>
+    body { display:flex; flex-direction:column; min-height:100vh; justify-content:center; align-items:center; padding:2rem; text-align:center; }
+    .confirm-card { max-width:560px; width:100%; background:var(--glass); border:1px solid var(--glass-border); border-radius:24px; padding:3rem; }
+    .confirm-icon { font-size:5rem; margin-bottom:1rem; animation:pop 0.6s ease; }
+    @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+    .booking-ref { font-size:1.6rem; font-family:'Playfair Display',serif; color:var(--gold); letter-spacing:0.08em; margin:1rem 0; }
+    .detail-row { display:flex; justify-content:space-between; padding:0.7rem 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.9rem; }
+    .detail-row:last-child { border:none; }
+    .detail-label { color:var(--text-muted); }
+    .detail-val { font-weight:600; }
+    .actions { display:flex; gap:1rem; margin-top:2rem; justify-content:center; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <div class="confirm-card">
+    <div class="confirm-icon">🎉</div>
+    <h1 style="font-size:2rem;">Booking Confirmed!</h1>
+    <p style="color:var(--text-muted);margin:0.5rem 0 1.5rem;">Thank you for choosing Hotel Hotel Pine Heritage</p>
+    <div class="booking-ref" id="bookingRef">Loading...</div>
+    <div id="bookingDetails" style="text-align:left;margin-top:1.5rem;"></div>
+    <div class="actions">
+      <a href="/static/index.html"><button class="btn-outline">← Back to Home</button></a>
+      <button class="btn-primary" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+  <script>
+    const API = 'http://localhost:8000';
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (!ref) window.location.href = '/static/index.html';
+    async function loadConfirmation() {
+      try {
+        const res = await fetch(`${API}/api/bookings/${ref}/confirm`);
+        const b = await res.json();
+        document.getElementById('bookingRef').textContent = b.booking_ref;
+        const ci = new Date(b.check_in), co = new Date(b.check_out);
+        const nights = Math.max(1,(co-ci)/86400000);
+        document.getElementById('bookingDetails').innerHTML = `
+          <div class="detail-row"><span class="detail-label">Guest Name</span><span class="detail-val">${b.full_name}</span></div>
+          <div class="detail-row"><span class="detail-label">Room</span><span class="detail-val">Room ${b.room_number||''} – ${b.room_type||''}</span></div>
+          <div class="detail-row"><span class="detail-label">Check-In</span><span class="detail-val">${ci.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</span></div>
+          <div class="detail-row"><span class="detail-label">Check-Out</span><span class="detail-val">${co.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</span></div>
+          <div class="detail-row"><span class="detail-label">Duration</span><span class="detail-val">${nights} Night${nights>1?'s':''}</span></div>
+          <div class="detail-row"><span class="detail-label">Guests</span><span class="detail-val">${b.num_guests}</span></div>
+          <div class="detail-row"><span class="detail-label">Total Amount</span><span class="detail-val" style="color:var(--gold)">₹${b.total_amount?.toLocaleString()}</span></div>
+          <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val" style="color:#2ecc71">✅ ${b.status?.toUpperCase()}</span></div>
+        `;
+      } catch { document.getElementById('bookingRef').textContent = ref; }
+    }
+    loadConfirmation();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Rooms – Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link active" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+<main class="admin-content">
+  <div class="admin-topbar">
+    <h1>Rooms</h1>
+    <button class="admin-btn primary" onclick="openRoomModal()">➕ Add New Room</button>
+  </div>
+
+  <!-- ROOMS GRID -->
+  <div id="roomsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;"></div>
+</main>
+</div>
+
+<!-- ROOM MODAL -->
+<div class="modal-overlay" id="roomModal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Room</h2>
+      <button class="modal-close" onclick="closeRoomModal()">✕</button>
+    </div>
+    <form id="roomForm" onsubmit="saveRoom(event)">
+      <input type="hidden" id="editRoomId"/>
+      <div class="modal-grid">
+        <div class="form-group"><label>Room Number *</label><input class="form-control" id="rNum" placeholder="101" required/></div>
+        <div class="form-group"><label>Floor *</label><input type="number" class="form-control" id="rFloor" min="1" max="20" value="1" required/></div>
+        <div class="form-group"><label>Room Type *</label>
+          <select class="form-control" id="rType" required>
+            <option>Standard</option><option>Standard AC</option>
+            <option>Deluxe</option><option>Deluxe Double</option>
+            <option>Suite</option><option>Presidential Suite</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price / Night (₹) *</label><input type="number" class="form-control" id="rPrice" min="0" step="50" required/></div>
+        <div class="form-group"><label>Capacity *</label><input type="number" class="form-control" id="rCapacity" min="1" max="10" value="2" required/></div>
+        <div class="form-group"><label>Air Conditioned</label>
+          <select class="form-control" id="rAC"><option value="true">Yes – AC</option><option value="false">No – Non-AC</option></select>
+        </div>
+        <div class="form-group modal-full"><label>Description</label><textarea class="form-control" id="rDesc" rows="2" placeholder="Room description..."></textarea></div>
+        <div class="form-group modal-full"><label>Amenities (comma separated)</label><input class="form-control" id="rAmenities" placeholder="AC, TV, WiFi, Hot Water, Room Service"/></div>
+        <div class="form-group modal-full"><label>Room Images</label><input type="file" class="form-control" id="rImages" multiple accept="image/*" style="padding:0.5rem;"/></div>
+        <div class="form-group" id="availGroup" style="display:none;">
+          <label>Availability</label>
+          <select class="form-control" id="rAvail"><option value="true">Available</option><option value="false">Booked / Unavailable</option></select>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="button" class="btn-outline" onclick="closeRoomModal()" style="flex:1;">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex:2;" id="saveRoomBtn">Save Room</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+const token = localStorage.getItem('adminToken');
+if (!token) window.location.href = '/admin/login.html';
+document.getElementById('adminUser').textContent = localStorage.getItem('adminUser')||'admin';
+function authHeaders() { return {'Authorization':`Bearer ${token}`}; }
+function logout() { localStorage.removeItem('adminToken'); window.location.href='/admin/login.html'; }
+
+let allRooms = [];
+
+async function loadRooms() {
+  try {
+    const res = await fetch(`${API}/api/rooms/`, {headers:authHeaders()});
+    allRooms = await res.json();
+    renderRooms();
+  } catch { document.getElementById('roomsGrid').innerHTML='<p style="color:#e74c3c;">Error loading rooms</p>'; }
+}
+
+function renderRooms() {
+  const grid = document.getElementById('roomsGrid');
+  if (!allRooms.length) { grid.innerHTML='<p style="color:var(--text-muted);padding:2rem;">No rooms yet. Add your first room!</p>'; return; }
+  grid.innerHTML = allRooms.map(r => `
+    <div class="room-card">
+      <div class="room-img" style="height:140px;font-size:3rem;">
+        ${r.room_type.includes('Presidential')?'👑':r.room_type.includes('Suite')?'🛎️':r.room_type.includes('Deluxe')?'✨':'🛏️'}
+        <span class="badge-type">${r.room_type}</span>
+        <span class="room-badge ${r.is_available?'badge-available':'badge-unavailable'}">${r.is_available?'● Available':'● Booked'}</span>
+      </div>
+      <div class="room-body">
+        <div class="room-number">ROOM ${r.room_number} · Floor ${r.floor}</div>
+        <div class="room-title" style="margin:0.3rem 0 0.5rem;">${r.room_type}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+          <span style="color:var(--gold);font-weight:700;font-family:'Playfair Display',serif;font-size:1.2rem;">₹${r.price_per_night?.toLocaleString()}/night</span>
+          <span style="font-size:0.82rem;color:var(--text-muted);">👥 ${r.capacity} · ${r.is_ac?'❄️ AC':'🌀 Non-AC'}</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="admin-btn" onclick="editRoom(${r.id})">✏️ Edit</button>
+          <button class="admin-btn" onclick="toggleAvail(${r.id})">${r.is_available?'🔒 Mark Booked':'✅ Mark Available'}</button>
+          <button class="admin-btn danger" onclick="deleteRoom(${r.id})">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openRoomModal(room=null) {
+  document.getElementById('editRoomId').value = room ? room.id : '';
+  document.getElementById('modalTitle').textContent = room ? 'Edit Room' : 'Add New Room';
+  document.getElementById('rNum').value = room?.room_number||'';
+  document.getElementById('rFloor').value = room?.floor||1;
+  document.getElementById('rType').value = room?.room_type||'Standard';
+  document.getElementById('rPrice').value = room?.price_per_night||'';
+  document.getElementById('rCapacity').value = room?.capacity||2;
+  document.getElementById('rAC').value = room ? String(room.is_ac) : 'true';
+  document.getElementById('rDesc').value = room?.description||'';
+  document.getElementById('rAmenities').value = room ? (room.amenities||[]).join(', ') : '';
+  document.getElementById('rAvail').value = room ? String(room.is_available) : 'true';
+  document.getElementById('availGroup').style.display = room ? '' : 'none';
+  document.getElementById('roomModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRoomModal() {
+  document.getElementById('roomModal').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('roomForm').reset();
+}
+
+function editRoom(id) {
+  const room = allRooms.find(r=>r.id===id);
+  if (room) openRoomModal(room);
+}
+
+async function saveRoom(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editRoomId').value;
+  const btn = document.getElementById('saveRoomBtn');
+  btn.textContent='Saving...'; btn.disabled=true;
+
+  const amenitiesRaw = document.getElementById('rAmenities').value;
+  const amenitiesArr = amenitiesRaw.split(',').map(a=>a.trim()).filter(Boolean);
+
+  const fd = new FormData();
+  fd.append('room_number', document.getElementById('rNum').value);
+  fd.append('floor', document.getElementById('rFloor').value);
+  fd.append('room_type', document.getElementById('rType').value);
+  fd.append('price_per_night', document.getElementById('rPrice').value);
+  fd.append('capacity', document.getElementById('rCapacity').value);
+  fd.append('is_ac', document.getElementById('rAC').value);
+  fd.append('description', document.getElementById('rDesc').value);
+  fd.append('amenities', JSON.stringify(amenitiesArr));
+  if (editId) fd.append('is_available', document.getElementById('rAvail').value);
+  const files = document.getElementById('rImages').files;
+  for (const f of files) fd.append('images', f);
+
+  try {
+    const url = editId ? `${API}/api/rooms/${editId}` : `${API}/api/rooms/`;
+    const method = editId ? 'PUT' : 'POST';
+    const res = await fetch(url, {method, headers:authHeaders(), body:fd});
+    if (res.ok) { closeRoomModal(); loadRooms(); }
+    else { const d=await res.json(); alert(d.detail||'Failed'); }
+  } catch { alert('Server error'); }
+  btn.textContent='Save Room'; btn.disabled=false;
+}
+
+async function toggleAvail(id) {
+  try {
+    await fetch(`${API}/api/rooms/${id}/availability`, {method:'PATCH', headers:authHeaders()});
+    loadRooms();
+  } catch { alert('Error'); }
+}
+
+async function deleteRoom(id) {
+  if (!confirm('Delete this room?')) return;
+  try {
+    await fetch(`${API}/api/rooms/${id}`, {method:'DELETE', headers:authHeaders()});
+    loadRooms();
+  } catch { alert('Error'); }
+}
+
+document.getElementById('roomModal').addEventListener('click', e => { if (e.target===document.getElementById('roomModal')) closeRoomModal(); });
+loadRooms();
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard – Hotel Hotel Pine Heritage</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link active" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+    <a class="sidebar-link" href="/static/menu.html" target="_blank"><span class="icon">📱</span> Menu Page</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="admin-content">
+  <div class="admin-topbar">
+    <div>
+      <h1>Dashboard</h1>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0.2rem;">Welcome back, <span id="topUser">admin</span></p>
+    </div>
+    <div style="display:flex;gap:1.5rem;align-items:center;">
+      <div style="position:relative;cursor:pointer;" onclick="document.getElementById('notifDropdown').style.display = document.getElementById('notifDropdown').style.display === 'none' ? 'block' : 'none'">
+        <div style="font-size:1.5rem;">🔔</div>
+        <div id="notifBadge" style="position:absolute;top:-5px;right:-5px;background:#e74c3c;color:#fff;font-size:0.7rem;font-weight:bold;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;display:none;">0</div>
+        <!-- NOTIFICATIONS DROPDOWN -->
+        <div id="notifDropdown" class="glass-card" style="display:none;position:absolute;top:120%;right:0;width:320px;padding:1rem;z-index:100;box-shadow:var(--shadow);">
+          <h4 style="margin-bottom:0.8rem;border-bottom:1px solid var(--glass-border);padding-bottom:0.5rem;">Notifications</h4>
+          <div id="notifList" style="display:flex;flex-direction:column;gap:0.8rem;max-height:300px;overflow-y:auto;">
+            <div style="font-size:0.85rem;color:var(--text-muted);text-align:center;">No new notifications.</div>
+          </div>
+        </div>
+      </div>
+      <button class="admin-btn primary" onclick="exportExcel()">⬇️ Export Excel</button>
+      <button class="admin-btn" onclick="window.location.reload()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stat-cards" id="statCards">
+    <div class="stat-card"><div class="stat-card-icon">📅</div><div class="stat-card-val" id="statTotal">—</div><div class="stat-card-label">Total Bookings</div></div>
+    <div class="stat-card"><div class="stat-card-icon">✅</div><div class="stat-card-val" id="statConfirmed">—</div><div class="stat-card-label">Confirmed</div></div>
+    <div class="stat-card"><div class="stat-card-icon">🏨</div><div class="stat-card-val" id="statOccupied">—</div><div class="stat-card-label">Occupied Rooms</div></div>
+    <div class="stat-card"><div class="stat-card-icon">💰</div><div class="stat-card-val" id="statRevenue">—</div><div class="stat-card-label">Total Revenue</div></div>
+  </div>
+
+  <!-- RECENT BOOKINGS -->
+  <div class="table-wrap">
+    <div style="padding:1.5rem 1.5rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--glass-border);">
+      <h3 style="font-size:1.1rem;">Recent Bookings</h3>
+      <a href="/admin/bookings.html" style="color:var(--gold);font-size:0.85rem;">View All →</a>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead><tr>
+          <th>Ref</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Amount</th><th>Status</th>
+        </tr></thead>
+        <tbody id="recentBookings"><tr><td colspan="7" style="text-align:center;padding:2rem;">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- QUICK STATS GRID -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.5rem;">
+    <div class="table-wrap" style="padding:1.5rem;">
+      <h3 style="font-size:1rem;margin-bottom:1rem;">🏨 Room Status</h3>
+      <div id="roomStatus">Loading...</div>
+    </div>
+    <div class="table-wrap" style="padding:1.5rem;">
+      <h3 style="font-size:1rem;margin-bottom:1rem;">📈 Quick Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <a href="/admin/rooms.html"><button class="admin-btn" style="width:100%;text-align:left;padding:0.8rem 1rem;">➕ Add New Room</button></a>
+        <a href="/admin/menu.html"><button class="admin-btn" style="width:100%;text-align:left;padding:0.8rem 1rem;">🍽️ Add Menu Item</button></a>
+        <a href="/admin/gallery.html"><button class="admin-btn" style="width:100%;text-align:left;padding:0.8rem 1rem;">🖼️ Upload Gallery Image</button></a>
+        <button class="admin-btn primary" style="width:100%;text-align:left;padding:0.8rem 1rem;" onclick="exportExcel()">⬇️ Download Bookings Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS (Removed from here, moved to reviews.html) -->
+</main>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+const token = localStorage.getItem('adminToken');
+if (!token) window.location.href = '/admin/login.html';
+
+const username = localStorage.getItem('adminUser') || 'admin';
+document.getElementById('adminUser').textContent = username;
+document.getElementById('topUser').textContent = username;
+
+function authHeaders() { return { 'Authorization': `Bearer ${token}` }; }
+function logout() { localStorage.removeItem('adminToken'); localStorage.removeItem('adminUser'); window.location.href = '/admin/login.html'; }
+
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/api/bookings/stats/summary`, { headers: authHeaders() });
+    if (res.status === 401) { logout(); return; }
+    const s = await res.json();
+    document.getElementById('statTotal').textContent = s.total_bookings;
+    document.getElementById('statConfirmed').textContent = s.confirmed;
+    document.getElementById('statOccupied').textContent = s.occupied_rooms;
+    document.getElementById('statRevenue').textContent = '₹' + (s.revenue/1000).toFixed(0) + 'K';
+    document.getElementById('roomStatus').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Rooms</span><strong>${s.total_rooms}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#2ecc71;">Available</span><strong style="color:#2ecc71;">${s.available_rooms}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#e74c3c;">Occupied</span><strong style="color:#e74c3c;">${s.occupied_rooms}</strong></div>
+        <div style="height:8px;background:var(--glass-border);border-radius:4px;overflow:hidden;margin-top:0.5rem;">
+          <div style="height:100%;width:${s.total_rooms ? (s.occupied_rooms/s.total_rooms*100).toFixed(0) : 0}%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:4px;transition:width 1s;"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);text-align:right;">${s.total_rooms ? (s.occupied_rooms/s.total_rooms*100).toFixed(0) : 0}% Occupancy</div>
+      </div>`;
+  } catch(e) { console.error(e); }
+}
+
+async function loadRecentBookings() {
+  try {
+    const res = await fetch(`${API}/api/bookings/`, { headers: authHeaders() });
+    const bookings = await res.json();
+    
+    // Notifications Logic
+    const pending = bookings.filter(b => b.status === 'pending');
+    const badge = document.getElementById('notifBadge');
+    const notifList = document.getElementById('notifList');
+    if (pending.length > 0) {
+      badge.style.display = 'flex';
+      badge.textContent = pending.length;
+      notifList.innerHTML = pending.map(b => `
+        <div style="padding:0.5rem;background:rgba(255,255,255,0.05);border-radius:8px;">
+          <div style="font-weight:600;font-size:0.85rem;color:var(--gold);">New Booking Request</div>
+          <div style="font-size:0.8rem;margin-top:0.2rem;">${b.full_name} booked ${b.room_type || 'a room'}</div>
+          <a href="/admin/bookings.html" style="font-size:0.75rem;color:var(--gold-light);display:block;margin-top:0.4rem;">View Details →</a>
+        </div>
+      `).join('');
+    } else {
+      badge.style.display = 'none';
+      notifList.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);text-align:center;">No new notifications.</div>';
+    }
+
+    const recent = bookings.slice(0, 8);
+    document.getElementById('recentBookings').innerHTML = recent.length ? recent.map(b => `
+      <tr>
+        <td style="color:var(--gold);font-weight:600;">${b.booking_ref}</td>
+        <td>${b.full_name}</td>
+        <td>${b.room_number ? 'Room ' + b.room_number : '—'}</td>
+        <td>${b.check_in ? new Date(b.check_in).toLocaleDateString('en-IN') : '—'}</td>
+        <td>${b.check_out ? new Date(b.check_out).toLocaleDateString('en-IN') : '—'}</td>
+        <td>₹${b.total_amount?.toLocaleString()}</td>
+        <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+      </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">No bookings yet</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+async function exportExcel() {
+  window.open(`${API}/api/bookings/export/excel`, '_blank');
+}
+
+// Review loading moved to reviews.html
+
+loadStats();
+loadRecentBookings();
+loadPendingReviews();
+</script>
+</body>
+</html>
+
+

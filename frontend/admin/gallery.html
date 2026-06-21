@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery Manager – Admin</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/rooms.css"/>
+</head>
+<body>
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">Hotel Pine Heritage<small>Admin Dashboard</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a class="sidebar-link" href="/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="sidebar-link" href="/admin/bookings.html"><span class="icon">📅</span> Bookings</a>
+    <div class="nav-group-label">Inventory</div>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/rooms.html"><span class="icon">🏨</span> Rooms</a>
+    <a class="sidebar-link" href="/admin/menu.html"><span class="icon">🍽️</span> Menu</a>
+    <a class="sidebar-link active" href="/admin/gallery.html"><span class="icon">🖼️</span> Gallery</a>
+    <a class="sidebar-link" href="/admin/reviews.html"><span class="icon">⭐</span> Reviews</a>
+    <a class="sidebar-link" href="/admin/attractions.html"><span class="icon">🗺️</span> Attractions</a>
+      <a class="sidebar-link" href="/admin/amenities.html"><span class="icon">✨</span> Amenities</a>
+    <div class="nav-group-label">Site</div>
+    <a class="sidebar-link" href="/static/index.html" target="_blank"><span class="icon">🌐</span> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">👤 <span id="adminUser">admin</span></div>
+    <button class="admin-btn danger" style="width:100%;" onclick="logout()">🚪 Logout</button>
+  </div>
+</aside>
+<main class="admin-content">
+  <div class="admin-topbar">
+    <h1>Gallery Manager</h1>
+    <button class="admin-btn primary" onclick="document.getElementById('uploadPanel').style.display=(document.getElementById('uploadPanel').style.display==='none'?'block':'none')">+ Upload Image</button>
+  </div>
+
+  <!-- UPLOAD PANEL -->
+  <div id="uploadPanel" style="display:none;margin-bottom:1.5rem;" class="table-wrap" style="padding:1.5rem;">
+    <div style="padding:1.5rem;">
+      <h3 style="margin-bottom:1rem;">Upload New Image</h3>
+      <form id="uploadForm" onsubmit="uploadImage(event)" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:1rem;align-items:end;">
+        <div class="form-group"><label>Title *</label><input class="form-control" id="imgTitle" placeholder="Hotel Lobby" required/></div>
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="imgCat">
+            <option value="general">General</option><option value="rooms">Rooms</option>
+            <option value="restaurant">Restaurant</option><option value="amenities">Amenities</option>
+            <option value="exterior">Exterior</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Image File *</label>
+          <input type="file" class="form-control" id="imgFile" accept="image/*" required style="padding:0.5rem;"/>
+          <div class="helper-text">Recommended size: 1600 x 1200 px or another 4:3 image so it looks good on the homepage gallery.</div>
+        </div>
+        <button type="submit" class="btn-primary" id="uploadBtn" style="height:46px;padding:0 1.5rem;">Upload</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SITE SETTINGS / HERO IMAGE -->
+  <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:0.5rem;">🌄 Home Images</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted);">Upload images for the main landing page hero section. These are not shown in the normal gallery.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <select class="form-control" id="heroLayout" onchange="saveHeroLayout()">
+          <option value="slideshow">Slideshow</option>
+          <option value="fade">Fade Animation</option>
+          <option value="static">Static (First Image)</option>
+        </select>
+      </div>
+    </div>
+    <form onsubmit="uploadHeroImage(event)" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+      <input type="file" class="form-control" id="heroFile" accept="image/*" required style="padding:0.5rem;max-width:300px;" />
+      <button type="submit" class="btn-primary" id="heroUploadBtn" style="padding:0.7rem 1.5rem;border-radius:8px;">Add Home Image</button>
+    </form>
+    <div style="display:flex;gap:1rem;overflow-x:auto;padding-bottom:0.5rem;" id="heroImagesGrid"></div>
+  </div>
+
+  <!-- ABOUT IMAGE -->
+  <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="font-size:1.1rem;margin-bottom:0.5rem;">📖 About Image</h3>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Upload an image to display in the "Our Story / About" section on the homepage.</p>
+    <form onsubmit="uploadAboutImage(event)" style="display:flex;align-items:center;gap:1rem;">
+      <input type="file" class="form-control" id="aboutFile" accept="image/*" required style="padding:0.5rem;max-width:300px;" />
+      <button type="submit" class="btn-primary" id="aboutUploadBtn" style="padding:0.7rem 1.5rem;border-radius:8px;">Upload About Image</button>
+    </form>
+  </div>
+
+  <!-- GALLERY SETTINGS -->
+  <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h3>Gallery Layout</h3>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.3rem;">Choose how the gallery is displayed on the home page</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <select class="form-control" id="galleryLayout" onchange="saveGalleryLayout()">
+          <option value="grid">Classic Grid</option>
+          <option value="masonry">Masonry Grid</option>
+          <option value="carousel">Carousel (Slider)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR CODE PANEL -->
+  <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h3>Restaurant QR Code</h3>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.3rem;">Share this QR to let guests access the digital menu</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <img id="qrPreview" src="http://localhost:8000/api/qr/menu?base_url=http://localhost:8000" style="width:80px;height:80px;border-radius:8px;background:#fff;" alt="QR"/>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <a href="http://localhost:8000/api/qr/menu?base_url=http://localhost:8000" download="menu-qr.png"><button class="admin-btn primary">Download QR</button></a>
+          <a href="/static/menu.html" target="_blank"><button class="admin-btn">View Menu Page</button></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY GRID -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;" id="galleryGrid">
+    <div style="text-align:center;padding:3rem;color:var(--text-muted);grid-column:1/-1;">Loading gallery...</div>
+  </div>
+</main>
+</div>
+
+<script>
+const API='http://localhost:8000';
+const token=localStorage.getItem('adminToken');
+if(!token) window.location.href='/admin/login.html';
+document.getElementById('adminUser').textContent=localStorage.getItem('adminUser')||'admin';
+function authHeaders(){return{'Authorization':`Bearer ${token}`};}
+function logout(){localStorage.removeItem('adminToken');window.location.href='/admin/login.html';}
+
+async function loadGallery(){
+  try{
+    const res=await fetch(`${API}/api/gallery/`,{headers:authHeaders()});
+    const images=await res.json();
+    
+    const heroImages = images.filter(img => img.category === 'hero');
+    const normalImages = images.filter(img => img.category !== 'hero');
+
+    const heroGrid = document.getElementById('heroImagesGrid');
+    if(!heroImages.length) { heroGrid.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;">No home images uploaded yet.</div>'; }
+    else {
+      heroGrid.innerHTML = heroImages.map(img => `
+        <div style="min-width:150px;width:150px;border-radius:8px;overflow:hidden;background:var(--glass);border:1px solid var(--glass-border);position:relative;">
+          <img src="${API}/${img.image_path.replace(/\\/g, '/')}" style="width:100%;height:100px;object-fit:cover;" onerror="this.style.display='none'"/>
+          <button class="admin-btn danger" style="width:100%;font-size:0.75rem;padding:0.4rem;border-radius:0;" onclick="deleteImage(${img.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    const grid=document.getElementById('galleryGrid');
+    if(!normalImages.length){grid.innerHTML='<div style="text-align:center;padding:3rem;color:var(--text-muted);grid-column:1/-1;">No normal gallery images uploaded yet. Click "Upload Image" to add some.</div>';return;}
+    grid.innerHTML=normalImages.map(img=>`
+      <div style="border-radius:12px;overflow:hidden;background:var(--glass);border:1px solid var(--glass-border);position:relative;group;">
+        <div style="height:160px;background:linear-gradient(135deg,var(--dark-3),var(--dark-4));display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden;">
+          ${img.image_path?`<img src="${API}/${img.image_path.replace(/\\/g, '/')}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextSibling.style.display='flex'"/><div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:3rem;position:absolute;">🖼️</div>`:'🖼️'}
+        </div>
+        <div style="padding:0.8rem;">
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.2rem;">${img.title}</div>
+          <div style="font-size:0.75rem;color:var(--gold);margin-bottom:0.6rem;">${img.category}</div>
+          <button class="admin-btn danger" style="width:100%;font-size:0.8rem;" onclick="deleteImage(${img.id})">Delete</button>
+        </div>
+      </div>`).join('');
+  }catch(e){console.error(e);}
+}
+
+async function uploadHeroImage(e) {
+  e.preventDefault();
+  const btn = document.getElementById('heroUploadBtn');
+  btn.textContent = 'Uploading...'; btn.disabled = true;
+  const fd = new FormData();
+  fd.append('title', 'Home Image');
+  fd.append('category', 'hero');
+  fd.append('image', document.getElementById('heroFile').files[0]);
+  try {
+    const res = await fetch(`${API}/api/gallery/`, {method:'POST', headers:authHeaders(), body:fd});
+    if(res.ok) { document.getElementById('heroFile').value = ''; loadGallery(); }
+    else { alert('Failed to upload image.'); }
+  } catch(e) { alert('Error uploading image.'); }
+  btn.textContent = 'Add Home Image'; btn.disabled = false;
+}
+
+async function uploadAboutImage(e) {
+  e.preventDefault();
+  const btn = document.getElementById('aboutUploadBtn');
+  btn.textContent = 'Uploading...'; btn.disabled = true;
+  const fd = new FormData();
+  fd.append('image', document.getElementById('aboutFile').files[0]);
+  try {
+    const res = await fetch(`${API}/api/settings/about-image`, {method:'POST', headers:authHeaders(), body:fd});
+    if(res.ok) { alert('About image updated successfully!'); e.target.reset(); }
+    else { alert('Failed to upload image.'); }
+  } catch(e) { alert('Error uploading image.'); }
+  btn.textContent = 'Upload About Image'; btn.disabled = false;
+}
+
+async function uploadImage(e){
+  e.preventDefault();
+  const btn=document.getElementById('uploadBtn');
+  btn.textContent='Uploading...';btn.disabled=true;
+  const fd=new FormData();
+  fd.append('title',document.getElementById('imgTitle').value);
+  fd.append('category',document.getElementById('imgCat').value);
+  fd.append('image',document.getElementById('imgFile').files[0]);
+  try{
+    const res=await fetch(`${API}/api/gallery/`,{method:'POST',headers:authHeaders(),body:fd});
+    if(res.ok){document.getElementById('uploadForm').reset();loadGallery();document.getElementById('uploadPanel').style.display='none';}
+    else{const d=await res.json();alert(d.detail||'Upload failed');}
+  }catch{alert('Server error');}
+  btn.textContent='Upload';btn.disabled=false;
+}
+
+async function deleteImage(id){
+  if(!confirm('Delete this image?'))return;
+  try{await fetch(`${API}/api/gallery/${id}`,{method:'DELETE',headers:authHeaders()});loadGallery();}
+  catch{alert('Error');}
+}
+
+async function loadGalleryLayout() {
+  try {
+    const res = await fetch(`${API}/api/settings/gallery_layout`, {headers:authHeaders()});
+    if (res.ok) {
+      const data = await res.json();
+      if (data.value) document.getElementById('galleryLayout').value = data.value;
+    }
+    const heroRes = await fetch(`${API}/api/settings/hero_layout`, {headers:authHeaders()});
+    if (heroRes.ok) {
+      const hData = await heroRes.json();
+      if (hData.value) document.getElementById('heroLayout').value = hData.value;
+    }
+  } catch(e) {}
+}
+
+async function saveGalleryLayout() {
+  const layout = document.getElementById('galleryLayout').value;
+  try {
+    await fetch(`${API}/api/settings/`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', ...authHeaders()},
+      body: JSON.stringify({key: 'gallery_layout', value: layout})
+    });
+    alert('Gallery layout saved!');
+  } catch(e) { alert('Error saving layout'); }
+}
+
+async function saveHeroLayout() {
+  const layout = document.getElementById('heroLayout').value;
+  try {
+    await fetch(`${API}/api/settings/`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', ...authHeaders()},
+      body: JSON.stringify({key: 'hero_layout', value: layout})
+    });
+    alert('Home image layout saved!');
+  } catch(e) { alert('Error saving layout'); }
+}
+
+loadGallery();
+loadGalleryLayout();
+</script>
+</body>
+</html>
+
+
